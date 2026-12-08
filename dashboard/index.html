@@ -1,0 +1,2221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biedronka Lootbook 🐞</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'system-ui', 'sans-serif'],
+            hand: ['Caveat', 'cursive'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --ink: #090814;
+      --bg: #151329;
+      --dot: #312c59;
+      --card: #221f42;
+      --panel: #1a1736;
+      --control: #2c2754;
+      --control-hover: #38326b;
+      --text: #f1eeff;
+      --muted: #b5afe0;
+      --accent: #7c3aed;
+    }
+
+    body {
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--dot) 1.45px, transparent 1.45px);
+      background-size: 22px 22px;
+      color: var(--text);
+      font-family: 'Fredoka', system-ui, sans-serif;
+    }
+
+    body header {
+      background: rgba(21, 19, 41, 0.92) !important;
+      border-bottom-color: var(--ink) !important;
+    }
+
+    body #profileOverlay {
+      background: rgba(18, 16, 36, 0.94) !important;
+    }
+
+    body #dateRangeLabel,
+    body #profileOverlay p {
+      color: var(--muted);
+    }
+
+    /* Dark indie-game zine cards */
+    .zine-card {
+      background: var(--card);
+      border: 2.5px solid var(--ink);
+      border-radius: 20px;
+      box-shadow: 5px 5px 0px var(--ink);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    body .zine-card.bg-white,
+    body .zine-card.bg-\[\#FFFDF7\] {
+      background: var(--card);
+    }
+
+    .zine-interactive:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 7px 7px 0px var(--ink);
+    }
+
+    .zine-btn {
+      border: 2.5px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.12s ease;
+      cursor: pointer;
+    }
+
+    .zine-btn:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .zine-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+
+    .sticker {
+      border: 2px solid var(--ink);
+      box-shadow: 2px 2px 0px var(--ink);
+    }
+
+    /* Bright action buttons & small stickers keep dark ink text */
+    body #syncBanner,
+    body #shakeBasketBtn,
+    body #resetBtn,
+    body #closeModalBtn,
+    body #closeProfileOverlayBtn,
+    body #dropIntoBasketBtn,
+    body .sticker.bg-yellow-200,
+    body .sticker.bg-amber-200,
+    body #priceDeltaBadge {
+      color: #141126 !important;
+    }
+
+    /* Profile picker cards in matching twilight purple */
+    body .profile-pick-btn {
+      background: linear-gradient(145deg, #2d2659 0%, #201b42 100%) !important;
+      color: var(--text) !important;
+    }
+    body .profile-pick-btn .bg-white { background: #16132e !important; }
+    body .profile-pick-btn .text-stone-900 { color: #ffffff !important; }
+    body .profile-pick-btn .text-stone-800 { color: #c4b5fd !important; }
+
+    /* Top 4 KPI cards: rich twilight-jewel surfaces instead of blinding pastels */
+    body .zine-card.bg-\[\#FEF08A\] { background: linear-gradient(145deg, #322959, #241e45) !important; }
+    body .zine-card.bg-\[\#BBF7D0\] { background: linear-gradient(145deg, #1d354c, #18273d) !important; }
+    body .zine-card.bg-\[\#BAE6FD\] { background: linear-gradient(145deg, #1f2d59, #192145) !important; }
+    body .zine-card.bg-\[\#FBCFE8\] { background: linear-gradient(145deg, #382252, #271a42) !important; }
+
+    body #kpiSpent { color: #fde047; }
+    body #kpiSaved { color: #6ee7b7; }
+    body #kpiTrips { color: #7dd3fc; }
+    body #kpiVibe  { color: #f9a8d4; }
+
+    body .zine-card.bg-\[\#FEF08A\] .text-stone-700,
+    body .zine-card.bg-\[\#BBF7D0\] .text-stone-700,
+    body .zine-card.bg-\[\#BAE6FD\] .text-stone-700,
+    body .zine-card.bg-\[\#FBCFE8\] .text-stone-700 { color: var(--muted) !important; }
+
+    body .zine-card.bg-\[\#FEF08A\] .text-stone-800,
+    body .zine-card.bg-\[\#BBF7D0\] .text-stone-800,
+    body .zine-card.bg-\[\#BAE6FD\] .text-stone-800,
+    body .zine-card.bg-\[\#FBCFE8\] .text-stone-800 { color: #e4e0ff !important; }
+
+    /* Dark nested panels (fixes the white Staple Consistency Matrix too!) */
+    body #healthSection .bg-white,
+    body #healthSection .bg-\[\#fff8ec\] {
+      background: var(--panel) !important;
+      color: var(--text);
+    }
+
+    body #habitQuickStats > div {
+      background: var(--control);
+      border-color: var(--ink);
+      color: var(--text);
+    }
+
+    body #habitQuickStats > div:first-child {
+      background: #3b2d75;
+      border-color: #a78bfa;
+    }
+
+    body .spot-item {
+      background: var(--control) !important;
+      color: var(--text);
+      border-color: var(--ink);
+    }
+
+    body .spot-item:hover { background: var(--control-hover) !important; }
+
+    body input,
+    body select {
+      background: var(--control) !important;
+      color: var(--text) !important;
+      border-color: var(--ink) !important;
+    }
+
+    body select option,
+    body select optgroup {
+      background: #1e1b3a;
+      color: var(--text);
+    }
+
+    body input::placeholder { color: var(--muted); }
+
+    body #habitPeriodSelect {
+      background: #4c1d95 !important;
+      color: #fef08a !important;
+    }
+
+    /* Electric violet active toggles + dark inactive toggles */
+    body button.bg-stone-900 {
+      background: var(--accent) !important;
+      color: #ffffff !important;
+    }
+
+    body button.bg-white:not(.pantry-card):not(.health-card):not(.store-spot-btn) {
+      background: var(--control);
+      color: var(--text);
+    }
+
+    body button.bg-white:not(.pantry-card):not(.health-card):not(.store-spot-btn):hover {
+      background: var(--control-hover);
+    }
+
+    /* Muted text across dark cards */
+    body .zine-card .text-stone-600,
+    body .zine-card .text-stone-500 { color: var(--muted); }
+
+    /* RPG-style dark Food Inventory & Health cards (fixes invisible 32x pill) */
+    body .pantry-card .text-stone-900 { color: var(--text) !important; }
+    body .pantry-card .bg-white { background: #16132e !important; }
+    body .pantry-card .bg-white\/80 {
+      background: rgba(15, 12, 34, 0.78) !important;
+      color: #c4b5fd !important;
+      border-color: rgba(196, 181, 253, 0.35) !important;
+    }
+
+    body .health-card .text-stone-600 { color: #b8b2e3 !important; }
+    body .health-card .bg-white\/70 { background: #141126 !important; }
+
+    /* Dark-harmonious translucent jewel pills for Spotlight & Matrix Heatmap */
+    body #healthSection .text-rose-700 { color: #fda4af; }
+    body #healthSection .text-emerald-700 { color: #6ee7b7; }
+
+    body #healthSection .bg-rose-100,
+    body #healthSection .bg-rose-200 {
+      background: rgba(244, 63, 94, 0.22) !important;
+      color: #fda4af !important;
+      border-color: rgba(251, 113, 133, 0.45) !important;
+    }
+    body #healthSection .bg-orange-100 {
+      background: rgba(251, 146, 60, 0.22) !important;
+      color: #fdba74 !important;
+      border-color: rgba(251, 146, 60, 0.45) !important;
+    }
+    body #healthSection .bg-amber-100 {
+      background: rgba(250, 204, 21, 0.20) !important;
+      color: #fde047 !important;
+      border-color: rgba(250, 204, 21, 0.45) !important;
+    }
+    body #healthSection .bg-emerald-200 {
+      background: rgba(52, 211, 153, 0.22) !important;
+      color: #6ee7b7 !important;
+      border-color: rgba(52, 211, 153, 0.45) !important;
+    }
+
+    body #habitMatrixTable tbody > tr { border-color: rgba(181, 175, 224, 0.12) !important; }
+    body #habitMatrixTable td span.bg-stone-200 { background: var(--control); color: var(--muted); }
+    body #habitMatrixTable td span.ring-2 { box-shadow: 0 0 0 2px #c4b5fd !important; }
+    body #habitMatrixTable thead th { color: var(--muted); }
+    body #habitMatrixTable thead th.bg-yellow-200 { background: var(--accent); color: #ffffff; }
+    body #habitMatrixTable tr.matrix-row:hover { background: rgba(167, 139, 250, 0.14); }
+    body #habitMatrixTable tr.bg-yellow-100\/70 { background: rgba(124, 58, 237, 0.28); }
+
+    /* Starry twilight physics basket */
+    body #basketCanvas {
+      background: linear-gradient(180deg, #181536 0%, #261f52 58%, #38276b 100%);
+    }
+    body #basketTooltip { background: #ede9fe; color: #141126; }
+
+    /* Category legend & receipt slips */
+    body #categoryLegend button:hover { background: rgba(167, 139, 250, 0.14); }
+    body #categoryLegend .bg-stone-200 { background: var(--panel); }
+
+    body .receipt-slip { background: var(--control); color: var(--text); }
+    body .receipt-slip:hover { background: var(--control-hover); }
+    body .receipt-slip .text-stone-900 { color: var(--text); }
+    body .receipt-slip .text-emerald-700 { color: #6ee7b7; }
+    body .receipt-slip .border-stone-300 { border-color: rgba(181, 175, 224, 0.25); }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(-4deg); }
+      50% { transform: rotate(6deg) scale(1.06); }
+    }
+    .mascot:hover { animation: wiggle 0.4s ease-in-out infinite; }
+
+    @keyframes popFloat {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.7) rotate(0deg); }
+      100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% - 70px)) scale(1.35) rotate(var(--rot)); }
+    }
+    .food-pop {
+      position: fixed;
+      pointer-events: none;
+      z-index: 9999;
+      font-size: 1.6rem;
+      animation: popFloat 0.75s cubic-bezier(.18,.89,.32,1.28) forwards;
+    }
+
+    /* Cool lilac printed receipt modal */
+    .receipt-paper {
+      background: #f5f2ff;
+      color: #141126;
+      position: relative;
+      border-left: 2.5px solid var(--ink);
+      border-right: 2.5px solid var(--ink);
+      box-shadow: 8px 8px 0px var(--ink);
+    }
+    .receipt-paper .text-stone-500 { color: #5b5478; }
+    .receipt-paper .text-stone-900 { color: #141126; }
+    .receipt-paper::before,
+    .receipt-paper::after {
+      content: "";
+      display: block;
+      height: 12px;
+      width: 100%;
+      background-size: 16px 12px;
+      background-repeat: repeat-x;
+    }
+    .receipt-paper::before {
+      background-image: linear-gradient(135deg, var(--ink) 25%, transparent 25%),
+                        linear-gradient(225deg, var(--ink) 25%, transparent 25%);
+      background-color: #f5f2ff;
+    }
+    .receipt-paper::after {
+      background-image: linear-gradient(315deg, var(--ink) 25%, transparent 25%),
+                        linear-gradient(45deg, var(--ink) 25%, transparent 25%);
+      background-color: #f5f2ff;
+    }
+
+    ::-webkit-scrollbar { width: 9px; height: 9px; }
+    ::-webkit-scrollbar-track { background: #151329; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: #4c4382; border-radius: 999px; border: 2px solid #151329; }
+    ::-webkit-scrollbar-thumb:hover { background: #7c3aed; }
+  </style>
+</head>
+<body class="min-h-screen pb-14 selection:bg-yellow-300">
+
+  <!-- Startup Profile Picker Overlay -->
+  <div id="profileOverlay" class="fixed inset-0 z-50 flex items-center justify-center bg-[#fff8ec]/95 backdrop-blur-md p-4">
+    <div class="zine-card bg-white w-full max-w-2xl p-6 sm:p-8 relative">
+      <button id="closeProfileOverlayBtn" class="hidden zine-btn bg-rose-200 hover:bg-rose-300 w-8 h-8 rounded-xl font-bold text-sm absolute top-4 right-4 flex items-center justify-center">✕</button>
+      <div class="text-center">
+        <div class="text-4xl mb-2">🐞</div>
+        <h2 class="text-2xl sm:text-3xl font-bold tracking-tight">Who's Lootbook?</h2>
+        <p class="font-hand text-xl text-stone-600 mt-1">Pick a Biedronka profile to explore its receipts, pantry &amp; health stats</p>
+      </div>
+      <div id="profileCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6"></div>
+    </div>
+  </div>
+
+  <!-- Sticky Indie Header -->
+  <header class="sticky top-0 z-30 bg-[#fff8ec]/90 backdrop-blur-md border-b-[2.5px] border-stone-900">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="mascot w-11 h-11 rounded-2xl bg-yellow-300 sticker flex items-center justify-center cursor-pointer" title="Biedronka Lootbook">
+          <svg viewBox="0 0 64 64" class="w-8 h-8">
+            <ellipse cx="32" cy="36" rx="19" ry="20" fill="#ef4444" stroke="#1c1917" stroke-width="3.5"/>
+            <path d="M18 22 C22 12, 42 12, 46 22 Z" fill="#1c1917"/>
+            <line x1="32" y1="20" x2="32" y2="56" stroke="#1c1917" stroke-width="3"/>
+            <circle cx="23" cy="32" r="3.5" fill="#1c1917"/>
+            <circle cx="41" cy="32" r="3.5" fill="#1c1917"/>
+            <circle cx="24" cy="44" r="3" fill="#1c1917"/>
+            <circle cx="40" cy="44" r="3" fill="#1c1917"/>
+            <path d="M25 14 Q20 6 15 8" fill="none" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>
+            <path d="M39 14 Q44 6 49 8" fill="none" stroke="#1c1917" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="27" cy="18" r="1.8" fill="#ffffff"/>
+            <circle cx="37" cy="18" r="1.8" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 id="headerTitle" class="text-xl font-bold tracking-tight leading-none">Biedronka Lootbook</h1>
+            <span id="rankBadge" class="hidden sm:inline-block text-xs font-bold bg-rose-400 text-stone-950 px-2.5 py-0.5 rounded-full sticker -rotate-2">
+              🐞 Loading...
+            </span>
+          </div>
+          <p id="dateRangeLabel" class="text-xs font-mono text-stone-600 mt-1">Opening sketchbook...</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="switchProfileBtn" class="zine-btn bg-purple-200 hover:bg-purple-300 text-stone-950 text-xs font-bold rounded-xl px-3 py-2 flex items-center gap-1.5">
+          <span id="activeProfileAvatar">👤</span>
+          <span id="activeProfileName">Profile</span>
+          <span class="opacity-60">▾</span>
+        </button>
+        <select id="yearFilter" class="zine-btn bg-white text-xs font-semibold rounded-xl px-3 py-2 focus:outline-none">
+          <option value="ALL">📅 All Years</option>
+        </select>
+        <select id="storeFilter" class="zine-btn bg-white text-xs font-semibold rounded-xl px-3 py-2 max-w-[230px] focus:outline-none">
+          <option value="ALL">🏪 All Stores</option>
+        </select>
+        <button id="resetBtn" class="hidden zine-btn bg-rose-200 hover:bg-rose-300 text-xs font-bold rounded-xl px-3 py-2">
+          ✕ Reset
+        </button>
+        <button id="syncBtn" class="zine-btn bg-emerald-400 hover:bg-emerald-300 text-stone-950 text-xs font-bold rounded-xl px-4 py-2 flex items-center gap-1.5">
+          <span id="syncIcon" class="inline-block">🔄</span>
+          <span id="syncText">Sync New</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 pb-3 flex items-center gap-2 overflow-x-auto" id="categoryPills"></div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-6">
+
+    <!-- Sync Banner -->
+    <div id="syncBanner" class="hidden zine-card bg-emerald-200 px-4 py-2.5 text-xs font-mono flex items-center justify-between">
+      <span id="syncBannerText"></span>
+      <button onclick="document.getElementById('syncBanner').classList.add('hidden')" class="font-bold text-base leading-none">&times;</button>
+    </div>
+
+    <!-- Playful Zine KPI Stamps -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="zine-card zine-interactive bg-[#FEF08A] p-5 relative overflow-hidden">
+        <span class="absolute -right-2 -top-2 text-5xl opacity-25 select-none rotate-12">💸</span>
+        <div class="text-xs font-bold uppercase tracking-wider text-stone-700">Total Loot Spent</div>
+        <div id="kpiSpent" class="mt-2 text-3xl font-bold font-mono tracking-tight">—</div>
+        <div id="kpiSpentSub" class="mt-1 font-hand text-lg text-stone-800 leading-tight">—</div>
+      </div>
+
+      <div class="zine-card zine-interactive bg-[#BBF7D0] p-5 relative overflow-hidden">
+        <span class="absolute -right-2 -top-2 text-5xl opacity-25 select-none -rotate-12">🏷️</span>
+        <div class="text-xs font-bold uppercase tracking-wider text-stone-700">Coupon Ninja Savings</div>
+        <div id="kpiSaved" class="mt-2 text-3xl font-bold font-mono tracking-tight">—</div>
+        <div id="kpiSavedSub" class="mt-1 font-hand text-lg text-stone-800 leading-tight">—</div>
+      </div>
+
+      <div class="zine-card zine-interactive bg-[#BAE6FD] p-5 relative overflow-hidden">
+        <span class="absolute -right-2 -top-2 text-5xl opacity-25 select-none rotate-6">🛒</span>
+        <div class="text-xs font-bold uppercase tracking-wider text-stone-700">Biedronka Quests</div>
+        <div id="kpiTrips" class="mt-2 text-3xl font-bold font-mono tracking-tight">—</div>
+        <div id="kpiTripsSub" class="mt-1 font-hand text-lg text-stone-800 leading-tight">—</div>
+      </div>
+
+      <div class="zine-card zine-interactive bg-[#FBCFE8] p-5 relative overflow-hidden">
+        <span class="absolute -right-2 -top-2 text-5xl opacity-25 select-none -rotate-6">✨</span>
+        <div class="text-xs font-bold uppercase tracking-wider text-stone-700">Grocery Persona</div>
+        <div id="kpiVibe" class="mt-2 text-2xl font-bold tracking-tight leading-snug">—</div>
+        <div id="kpiVibeSub" class="mt-1 font-hand text-lg text-stone-800 leading-tight">—</div>
+      </div>
+    </section>
+
+    <!-- HEALTH & HABIT PULSE (Weekly / Monthly Nutrition & Product Comparisons) -->
+    <section id="healthSection" class="zine-card bg-[#FFFDF7] p-5 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-xl font-bold flex items-center gap-2">🥗 Health &amp; Habit Pulse</h2>
+          <p class="font-hand text-lg text-stone-600 -mt-0.5">
+            Compare any week or month against your personal average — tap any card or product to inspect trends!
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex border-[2.5px] border-stone-900 rounded-xl overflow-hidden text-xs font-bold shadow-[3px_3px_0px_#1c1917]">
+            <button id="habitGranMonth" class="px-3 py-1.5 bg-stone-900 text-white cursor-pointer">📅 Monthly</button>
+            <button id="habitGranWeek" class="px-3 py-1.5 bg-white text-stone-900 cursor-pointer">🗓️ Weekly</button>
+          </div>
+          <div class="flex items-center gap-1">
+            <button id="habitPrevBtn" class="zine-btn bg-white hover:bg-yellow-100 text-xs font-bold px-2.5 py-1.5 rounded-xl" title="Previous period">◀</button>
+            <select id="habitPeriodSelect" class="zine-btn bg-yellow-200 text-xs font-mono font-bold rounded-xl px-3 py-1.5 focus:outline-none"></select>
+            <button id="habitNextBtn" class="zine-btn bg-white hover:bg-yellow-100 text-xs font-bold px-2.5 py-1.5 rounded-xl" title="Next period">▶</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Health Staple Gauge Cards -->
+      <div id="healthCardsGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3"></div>
+
+      <!-- Comparison Bar Chart + Period Spotlight -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <div class="rounded-2xl border-2 border-stone-900 bg-white p-4 lg:col-span-8 flex flex-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div>
+              <h3 id="habitChartTitle" class="text-sm font-bold">📊 Compare Across Time</h3>
+              <p id="habitChartSub" class="font-hand text-base text-stone-600 -mt-0.5">Dashed line = your personal average · Click any bar to switch period</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="habitTargetSelect" class="zine-btn bg-[#fff8ec] text-xs font-bold rounded-xl px-2.5 py-1.5 max-w-[230px] focus:outline-none"></select>
+              <div class="inline-flex border-2 border-stone-900 rounded-xl overflow-hidden text-[11px] font-bold">
+                <button id="habitMetricUnits" class="px-2.5 py-1 bg-stone-900 text-white cursor-pointer">Qty</button>
+                <button id="habitMetricSpend" class="px-2.5 py-1 bg-white text-stone-900 cursor-pointer">PLN</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mini Stat Pills for Selected Product/Group -->
+          <div id="habitQuickStats" class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3 text-xs font-mono"></div>
+
+          <div class="relative h-56 w-full">
+            <canvas id="habitCompareChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Period Spotlight -->
+        <div class="rounded-2xl border-2 border-stone-900 bg-[#fff8ec] p-4 lg:col-span-4 flex flex-col justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold">🔍 Period Spotlight</h3>
+            <p id="spotlightSub" class="font-hand text-base text-stone-600 -mt-0.5">Biggest shifts vs your average</p>
+          </div>
+          <div class="space-y-3 flex-1 overflow-y-auto max-h-64 pr-1">
+            <div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-rose-700 mb-1.5">📉 Lower Than Usual</div>
+              <div id="spotlightDown" class="space-y-1.5 text-xs"></div>
+            </div>
+            <div class="pt-2 border-t-2 border-dashed border-stone-300">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-700 mb-1.5">📈 Higher Than Usual</div>
+              <div id="spotlightUp" class="space-y-1.5 text-xs"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Side-by-Side Staple Consistency Heatmap (Last 6 Months or Weeks) -->
+      <div class="rounded-2xl border-2 border-stone-900 bg-white p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h3 class="text-sm font-bold">🗓️ Staple Consistency Matrix</h3>
+            <p id="matrixSub" class="font-hand text-base text-stone-600 -mt-0.5">
+              See your nutrition groups &amp; top foods side-by-side across the last 6 periods — click any row to graph it
+            </p>
+          </div>
+          <div class="flex items-center gap-2 text-[11px] font-mono">
+            <span class="px-2 py-0.5 rounded-md border border-stone-900 bg-rose-100">Low / 0</span>
+            <span class="px-2 py-0.5 rounded-md border border-stone-900 bg-amber-100">Normal</span>
+            <span class="px-2 py-0.5 rounded-md border border-stone-900 bg-emerald-200">Strong</span>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs border-collapse" id="habitMatrixTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- HERO INTERACTIVE SECTION: Physics Basket + Food Pantry -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="zine-card bg-[#FFFDF7] p-5 lg:col-span-5 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-bold flex items-center gap-1.5">🧺 Interactive Haul Basket</h2>
+            <p id="basketTitle" class="font-hand text-base text-stone-600 -mt-0.5">Grab, toss &amp; shake your actual groceries!</p>
+          </div>
+          <button id="shakeBasketBtn" class="zine-btn bg-amber-300 hover:bg-amber-200 text-xs font-bold px-3 py-1.5 rounded-xl">
+            💥 Shake!
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-1.5 mb-3">
+          <button id="basketModeLatest" class="zine-btn bg-stone-900 text-white text-[11px] font-bold px-2.5 py-1 rounded-lg">Latest Trip</button>
+          <button id="basketModeBiggest" class="zine-btn bg-white text-stone-900 text-[11px] font-bold px-2.5 py-1 rounded-lg">Biggest Haul</button>
+          <button id="basketModeTop" class="zine-btn bg-white text-stone-900 text-[11px] font-bold px-2.5 py-1 rounded-lg">Top 18 Staples</button>
+        </div>
+
+        <div class="relative flex-1 min-h-[340px] rounded-2xl border-[2.5px] border-stone-900 bg-gradient-to-b from-[#e0f2fe] via-[#fef9c3]/40 to-[#fde68a]/60 overflow-hidden select-none">
+          <canvas id="basketCanvas" class="w-full h-full block cursor-grab active:cursor-grabbing"></canvas>
+          <div id="basketTooltip" class="hidden pointer-events-none absolute top-3 left-3 bg-white sticker rounded-xl px-3 py-1.5 text-xs font-bold max-w-[85%]"></div>
+          <div class="pointer-events-none absolute bottom-2 right-3 font-hand text-sm text-stone-600">
+            drag &amp; throw food bubbles ↗
+          </div>
+        </div>
+      </div>
+
+      <div class="zine-card bg-white p-5 lg:col-span-7 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-bold flex items-center gap-1.5">🎒 Your Food Inventory</h2>
+            <p class="font-hand text-base text-stone-600 -mt-0.5">Click any item card to inspect its habits &amp; price chart!</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="pantrySearch" type="text" placeholder="🔍 Find food..."
+              class="border-2 border-stone-900 rounded-xl px-2.5 py-1 text-xs bg-[#fff8ec] w-36 focus:outline-none focus:bg-white" />
+            <div class="inline-flex border-2 border-stone-900 rounded-xl overflow-hidden text-[11px] font-bold">
+              <button id="sortSpendBtn" class="px-2.5 py-1 bg-stone-900 text-white cursor-pointer">PLN</button>
+              <button id="sortCountBtn" class="px-2.5 py-1 bg-white text-stone-900 cursor-pointer">Qty</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Outer scroll div, inner grid div (prevents card squishing) -->
+        <div class="max-h-[385px] overflow-y-auto pr-2 pt-1 pb-2">
+          <div id="pantryGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 items-stretch"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- YOUR BIEDRONKA SPOTS -->
+    <section class="zine-card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-lg font-bold">🗺️ Your Biedronka Spots</h2>
+          <p class="font-hand text-base text-stone-600 -mt-0.5">All locations you've shopped at — tap a store to filter the whole page</p>
+        </div>
+        <span id="storeCountBadge" class="sticker bg-amber-200 text-xs font-mono font-bold px-2.5 py-1 rounded-xl">0 stores</span>
+      </div>
+      <div id="storeSpotsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+    </section>
+
+    <!-- ROW 2: Illustrated Monthly Chart & Category Wheel -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="zine-card p-5 lg:col-span-8 flex flex-col">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-lg font-bold">📈 Monthly Spend Sketch</h2>
+            <p class="font-hand text-base text-stone-600 -mt-0.5">Bars = net spent · Dotted orange line = discounts snatched</p>
+          </div>
+          <span class="sticker bg-yellow-200 text-xs font-mono font-bold px-2.5 py-1 rounded-lg">PLN</span>
+        </div>
+        <div class="relative h-72 w-full">
+          <canvas id="monthlyChart"></canvas>
+        </div>
+      </div>
+
+      <div class="zine-card p-5 lg:col-span-4 flex flex-col">
+        <div class="mb-2">
+          <h2 class="text-lg font-bold">🍕 Food Pyramid</h2>
+          <p class="font-hand text-base text-stone-600 -mt-0.5">Tap any slice to filter your loot</p>
+        </div>
+        <div class="relative h-44 w-full flex items-center justify-center">
+          <canvas id="categoryChart"></canvas>
+        </div>
+        <div id="categoryLegend" class="mt-3 space-y-1.5 max-h-40 overflow-y-auto pr-1 text-xs"></div>
+      </div>
+    </section>
+
+    <!-- ROW 3: Unit Price Inflation Tracker & Day-of-Week Vibe -->
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div id="priceSection" class="zine-card p-5 lg:col-span-8 flex flex-col">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div>
+            <h2 class="text-lg font-bold">🏷️ Inflation Radar</h2>
+            <p class="font-hand text-base text-stone-600 -mt-0.5">Did your favorite snacks secretly get pricier?</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="priceDeltaBadge" class="hidden sticker text-xs font-mono font-bold px-2.5 py-1 rounded-xl"></span>
+            <select id="priceItemSelect" class="zine-btn bg-[#fff8ec] text-xs font-bold rounded-xl px-3 py-1.5 max-w-[250px] focus:outline-none"></select>
+          </div>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="priceChart"></canvas>
+        </div>
+      </div>
+
+      <div class="zine-card p-5 lg:col-span-4 flex flex-col">
+        <div class="mb-3">
+          <h2 class="text-lg font-bold">📆 Weekly Habit</h2>
+          <p class="font-hand text-base text-stone-600 -mt-0.5">Which day drains your wallet the most?</p>
+        </div>
+        <div class="relative h-64 w-full">
+          <canvas id="weekdayChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROW 4: Interactive Receipt Wall -->
+    <section class="zine-card p-5">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <div>
+          <h2 class="text-lg font-bold">🧾 Receipt Wall</h2>
+          <p class="font-hand text-base text-stone-600 -mt-0.5">Click any receipt slip to print it out or toss its items into the basket</p>
+        </div>
+        <input id="receiptSearch" type="text" placeholder="🔍 Search product, street, date..."
+          class="border-2 border-stone-900 rounded-xl px-3 py-1.5 text-xs bg-[#fff8ec] w-64 focus:outline-none focus:bg-white" />
+      </div>
+      <div class="max-h-[420px] overflow-y-auto pr-2 pt-1 pb-2">
+        <div id="receiptsGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 items-stretch"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Thermal Paper Receipt Modal -->
+  <div id="receiptModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-stone-950/60 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md max-h-[88vh] flex flex-col">
+      <div class="receipt-paper flex flex-col max-h-[88vh] overflow-hidden">
+        <div class="px-5 pt-3 pb-3 border-b-2 border-dashed border-stone-400 flex items-start justify-between gap-2">
+          <div class="font-mono">
+            <div class="text-xs font-bold uppercase tracking-widest text-rose-600">🐞 BIEDRONKA RECEIPT</div>
+            <div id="modalTitle" class="text-sm font-bold mt-0.5"></div>
+            <div id="modalSubtitle" class="text-[11px] text-stone-500"></div>
+          </div>
+          <button id="closeModalBtn" class="zine-btn bg-rose-200 hover:bg-rose-300 w-7 h-7 rounded-lg font-bold text-sm flex items-center justify-center">✕</button>
+        </div>
+
+        <div id="modalItemsBody" class="px-5 py-3 overflow-y-auto space-y-2 text-xs font-mono"></div>
+
+        <div class="px-5 py-3 border-t-2 border-dashed border-stone-400 bg-amber-50/70 space-y-2">
+          <div id="modalFooter" class="flex items-center justify-between font-mono text-xs"></div>
+          <button id="dropIntoBasketBtn" class="w-full zine-btn bg-yellow-300 hover:bg-yellow-200 text-xs font-bold py-2 rounded-xl">
+            🧺 Drop these items into the Physics Basket!
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // === 1. CATEGORY & FOOD ICON CONFIG ===
+    const CATEGORY_META = {
+      "Fruits & Veggies":    { color: "#4ade80", bg: "#1d3542", icon: "🍅" },
+      "Produce":             { color: "#4ade80", bg: "#1d3542", icon: "🍅" },
+      "Dairy & Eggs":        { color: "#38bdf8", bg: "#1f2e54", icon: "🥛" },
+      "Pantry & Cooking":    { color: "#fb923c", bg: "#35284a", icon: "🍝" },
+      "Snacks & Sweets":     { color: "#f472b6", bg: "#3b224f", icon: "🍫" },
+      "Bakery":              { color: "#facc15", bg: "#342d4a", icon: "🥐" },
+      "Household & Hygiene": { color: "#c084fc", bg: "#2e2357", icon: "🧴" },
+      "Meat & Fish":         { color: "#fb7185", bg: "#3d2345", icon: "🍗" },
+      "Drinks":              { color: "#22d3ee", bg: "#1b334f", icon: "🧃" },
+      "Bags & Deposits":     { color: "#a8a29e", bg: "#292645", icon: "🛍️" },
+      "Other":               { color: "#cbd5e1", bg: "#252240", icon: "📦" },
+    };
+
+    const HEALTH_GROUPS = [
+      { key: "Eggs",            icon: "🥚", unit: "eggs", bg: "#342d4a", accent: "#facc15", invertGood: false },
+      { key: "Veggies",         icon: "🥦", unit: "kg",   bg: "#1d3542", accent: "#4ade80", invertGood: false },
+      { key: "Fruits",          icon: "🍎", unit: "kg",   bg: "#35284a", accent: "#fb923c", invertGood: false },
+      { key: "Poultry & Fish",  icon: "🍗", unit: "kg",   bg: "#3d2345", accent: "#fb7185", invertGood: false },
+      { key: "Dairy",           icon: "🥛", unit: "pcs",  bg: "#1f2e54", accent: "#38bdf8", invertGood: false },
+      { key: "Treats & Snacks", icon: "🍫", unit: "pcs",  bg: "#3b224f", accent: "#f472b6", invertGood: true  },
+    ];
+
+    const FOOD_ICON_RULES = [
+      [/pomid|passat|konc.*pom|konpom|ketchup/i, "🍅"],
+      [/banan/i, "🍌"],
+      [/cebul/i, "🧅"],
+      [/fryt/i, "🍟"],
+      [/ziemniak/i, "🥔"],
+      [/pieczar/i, "🍄"],
+      [/jabł|jab /i, "🍎"],
+      [/kiwi/i, "🥝"],
+      [/mandaryn|pomarańcz/i, "🍊"],
+      [/borówk|borowka/i, "🫐"],
+      [/malin|truskawk/i, "🍓"],
+      [/brokuł/i, "🥦"],
+      [/ogór|ogrek/i, "🥒"],
+      [/czosnek/i, "🧄"],
+      [/papryk|papr /i, "🫑"],
+      [/marchew/i, "🥕"],
+      [/cytryn|lemonia/i, "🍋"],
+      [/awokado/i, "🥑"],
+      [/arbuz/i, "🍉"],
+      [/brzoskwin|nektar wyselekc/i, "🍑"],
+      [/śliwk|sliwk|granat/i, "🍇"],
+      [/sałat|sałros|sałruk|sałwłos|miesz wiosenna|trio.*warz/i, "🥗"],
+      [/jaja/i, "🥚"],
+      [/mleko|maślank|mlekzag/i, "🥛"],
+      [/ser|cheddar|gouda|almet/i, "🧀"],
+      [/masł|maslo/i, "🧈"],
+      [/jogurt|jogob|jog|skyr|duuyaz/i, "🍨"],
+      [/śmiet|smiet/i, "🍦"],
+      [/tortill/i, "🌯"],
+      [/pizza|spody/i, "🍕"],
+      [/donut|pączek/i, "🍩"],
+      [/burger|hamburger/i, "🍔"],
+      [/bagietk|półbagietk|ciabatt/i, "🥖"],
+      [/tost|bułk|bulka|kajzerk|chleb/i, "🍞"],
+      [/sushi/i, "🍣"],
+      [/łosoś|tuńczyk|rybn/i, "🐟"],
+      [/kebab|zapiek/i, "🥙"],
+      [/kurcz|kur400|kur\b|indyk|piersi|fil k|fil ku|ros kur|curry/i, "🍗"],
+      [/czek|kinder|kindek|nutell|kremduo/i, "🍫"],
+      [/lody|lodbig/i, "🍨"],
+      [/ciastk|oreo|rolad|tortczek/i, "🍪"],
+      [/chips|chrupk|cheetos|krak|paluszki|prażynk|sticks|chipprin/i, "🥨"],
+      [/krówk|cukierk|cuk |baton|dżem/i, "🍬"],
+      [/orzech|pestki|nasion|chia|granol|płatki/i, "🥜"],
+      [/woda/i, "💧"],
+      [/cappucc|remsey/i, "☕"],
+      [/sok|nap|nektar|nektym|smoth|smoma/i, "🧃"],
+      [/makar|spag|lasagn|pierog/i, "🍝"],
+      [/ryż/i, "🍚"],
+      [/kukur/i, "🌽"],
+      [/grosz|fasol/i, "🫛"],
+      [/majo|sos|muszt|olej|glaz|hummus|zupa/i, "🥫"],
+      [/prz|kurkum|sól|cukier|fix|mąk/i, "🧂"],
+      [/torba/i, "🛍️"],
+      [/kaucja/i, "♻️"],
+      [/papier queen/i, "🧻"],
+      [/past.*colg|szcz/i, "🪥"],
+      [/szamp|mydło|krem|perfum/i, "🧴"],
+      [/ludwik|d\/nacl|zmywak|worki|patycz|bella|konckden/i, "🫧"],
+    ];
+
+    function getFoodIcon(name, rawName, category) {
+      const combined = `${name} ${rawName}`;
+      for (const [regex, icon] of FOOD_ICON_RULES) {
+        if (regex.test(combined)) return icon;
+      }
+      return (CATEGORY_META[category] || CATEGORY_META.Other).icon;
+    }
+
+    function getRarity(count) {
+      if (count >= 15) return { label: "★ MYTHIC", bg: "#fde047", text: "#1c1917" };
+      if (count >= 8)  return { label: "◆ EPIC",   bg: "#d8b4fe", text: "#1c1917" };
+      if (count >= 4)  return { label: "● RARE",   bg: "#7dd3fc", text: "#1c1917" };
+      return                  { label: "○ COMMON", bg: "#e7e5e4", text: "#44403c" };
+    }
+
+    // === 2. APP STATE ===
+    const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+    let activeProfile = null;
+    let profilesList = [];
+    let rawData = { items: [], stores: [], store_labels: {}, years: [], categories: [] };
+    let activeCategory = "ALL";
+    let pantrySort = "spend";
+    let basketMode = "latest";
+    let customBasketReceiptId = null;
+
+    let habitGranularity = "month";   // "month" | "week"
+    let habitPeriod = null;           // e.g. "2026-11" or "2026-W47"
+    let habitTarget = "GROUP:Eggs";   // "GROUP:<name>" or "ITEM:<name>"
+    let habitMetric = "units";        // "units" | "spend"
+    let charts = {};
+
+    const fmtPLN = (v) => `${Number(v || 0).toFixed(2)} zł`;
+    const fmtUnitVal = (val, unit) => {
+      if (unit === "kg") return `${Number(val || 0).toFixed(1)} kg`;
+      if (unit === "zł") return `${Number(val || 0).toFixed(2)} zł`;
+      if (unit === "eggs") return `${Math.round(val || 0)} eggs`;
+      return `${Math.round(val || 0)} ${unit || "pcs"}`;
+    };
+    const escapeHtml = (s) => String(s ?? "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const storeShortName = (code) => rawData.store_labels?.[code] || `Store #${code}`;
+    const storeLabel = (code) => {
+      const addr = rawData.store_labels?.[code];
+      return addr ? `${addr} (#${code})` : `Store #${code}`;
+    };
+
+    Chart.defaults.color = "#e9e5ff";
+    Chart.defaults.borderColor = "rgba(181, 175, 224, 0.14)";
+    Chart.defaults.font.family = "'Fredoka', system-ui, sans-serif";
+
+    function spawnFoodPop(x, y, icon) {
+      for (let i = 0; i < 4; i++) {
+        const el = document.createElement("div");
+        el.className = "food-pop";
+        el.textContent = icon;
+        el.style.left = `${x}px`;
+        el.style.top = `${y}px`;
+        el.style.setProperty("--dx", `${(Math.random() - 0.5) * 90}px`);
+        el.style.setProperty("--rot", `${(Math.random() - 0.5) * 60}deg`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 780);
+      }
+    }
+
+    // === 3. PROFILE PICKER & DATA LOADING ===
+    async function openProfilePicker(canCancel = false) {
+      const overlay = document.getElementById("profileOverlay");
+      const closeBtn = document.getElementById("closeProfileOverlayBtn");
+      closeBtn.classList.toggle("hidden", !canCancel);
+      overlay.classList.remove("hidden");
+      overlay.classList.add("flex");
+
+      const res = await fetch(`/api/profiles?t=${Date.now()}`, { cache: "no-store" });
+      const data = await res.json();
+      profilesList = data.profiles || [];
+
+      const grid = document.getElementById("profileCardsGrid");
+      grid.innerHTML = profilesList.map(p => {
+        const isCurrent = activeProfile === p.id;
+        return `
+          <button data-profile="${escapeHtml(p.id)}"
+            class="profile-pick-btn zine-btn text-left rounded-2xl p-5 flex flex-col justify-between gap-4 relative"
+            style="background:${p.accent}">
+            <div class="flex items-start justify-between">
+              <div class="w-14 h-14 rounded-2xl bg-white sticker flex items-center justify-center text-3xl">
+                ${p.avatar}
+              </div>
+              ${isCurrent ? `<span class="sticker bg-stone-900 text-white text-[10px] font-bold px-2.5 py-1 rounded-full">ACTIVE</span>` : ""}
+            </div>
+            <div>
+              <div class="text-2xl font-bold text-stone-900">${escapeHtml(p.label)}</div>
+              <div class="mt-1 font-mono text-xs text-stone-800">
+                ${p.has_data
+                  ? `${p.trips} trips • ${p.items} items • <strong>${fmtPLN(p.total_spent)}</strong>`
+                  : `Not synced yet — click to open &amp; sync!`}
+              </div>
+            </div>
+          </button>`;
+      }).join("");
+
+      grid.querySelectorAll(".profile-pick-btn").forEach(btn => {
+        btn.addEventListener("click", () => selectProfile(btn.dataset.profile));
+      });
+    }
+
+    function closeProfilePicker() {
+      const overlay = document.getElementById("profileOverlay");
+      overlay.classList.add("hidden");
+      overlay.classList.remove("flex");
+    }
+
+    async function selectProfile(profileId) {
+      activeProfile = profileId;
+      const meta = profilesList.find(p => p.id === profileId) || { label: profileId, avatar: "👤" };
+
+      document.getElementById("headerTitle").textContent = `${meta.label}'s Lootbook`;
+      document.getElementById("activeProfileAvatar").textContent = meta.avatar;
+      document.getElementById("activeProfileName").textContent = meta.label;
+
+      document.getElementById("yearFilter").value = "ALL";
+      document.getElementById("storeFilter").value = "ALL";
+      document.getElementById("pantrySearch").value = "";
+      document.getElementById("receiptSearch").value = "";
+      activeCategory = "ALL";
+      basketMode = "latest";
+      customBasketReceiptId = null;
+      habitPeriod = null;
+      habitTarget = "GROUP:Eggs";
+      updateBasketButtons();
+
+      closeProfilePicker();
+      await fetchDataset();
+    }
+
+    async function fetchDataset() {
+      if (!activeProfile) return;
+      const res = await fetch(`/api/data?profile=${encodeURIComponent(activeProfile)}&t=${Date.now()}`, { cache: "no-store" });
+      rawData = await res.json();
+      rawData.items.forEach(it => {
+        it.icon = getFoodIcon(it.name, it.raw_name, it.category);
+      });
+      populateFilters();
+      renderAll();
+    }
+
+    function populateFilters() {
+      const yearSel = document.getElementById("yearFilter");
+      const storeSel = document.getElementById("storeFilter");
+      const prevYear = yearSel.value;
+      const prevStore = storeSel.value;
+
+      const storeTrips = {};
+      const seen = new Set();
+      for (const it of rawData.items) {
+        if (!seen.has(it.transaction_id)) {
+          seen.add(it.transaction_id);
+          storeTrips[it.store] = (storeTrips[it.store] || 0) + 1;
+        }
+      }
+      const sortedStores = [...rawData.stores].sort((a, b) => (storeTrips[b] || 0) - (storeTrips[a] || 0));
+
+      yearSel.innerHTML = `<option value="ALL">📅 All Years</option>` +
+        rawData.years.map(y => `<option value="${y}">📅 ${y}</option>`).join("");
+      storeSel.innerHTML = `<option value="ALL">🏪 All ${sortedStores.length} Stores</option>` +
+        sortedStores.map(s => `<option value="${s}">🏪 ${escapeHtml(storeShortName(s))} (${storeTrips[s] || 0}×)</option>`).join("");
+
+      if ([...yearSel.options].some(o => o.value === prevYear)) yearSel.value = prevYear;
+      if ([...storeSel.options].some(o => o.value === prevStore)) storeSel.value = prevStore;
+    }
+
+    function renderCategoryPills() {
+      const container = document.getElementById("categoryPills");
+      const cats = ["ALL", ...rawData.categories];
+      container.innerHTML = cats.map(c => {
+        const isAll = c === "ALL";
+        const meta = CATEGORY_META[c] || CATEGORY_META.Other;
+        const active = activeCategory === c;
+        const bg = active ? (isAll ? "#7c3aed" : meta.color) : "#2c2754";
+        const textColor = active ? (isAll ? "#ffffff" : "#141126") : "#e9e5ff";
+        return `
+          <button data-cat="${escapeHtml(c)}"
+            class="cat-pill zine-btn shrink-0 px-3 py-1.5 rounded-full text-xs font-bold flex items-center gap-1.5"
+            style="background:${bg}; color:${textColor}">
+            <span>${isAll ? "✨" : meta.icon}</span>
+            <span>${isAll ? "Everything" : escapeHtml(c)}</span>
+          </button>`;
+      }).join("");
+
+      container.querySelectorAll(".cat-pill").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const c = btn.dataset.cat;
+          activeCategory = (activeCategory === c && c !== "ALL") ? "ALL" : c;
+          renderAll();
+        });
+      });
+    }
+
+    function getFilteredItems(ignoreStore = false) {
+      const year = document.getElementById("yearFilter").value;
+      const store = ignoreStore ? "ALL" : document.getElementById("storeFilter").value;
+      if (!ignoreStore) {
+        const isFiltered = year !== "ALL" || store !== "ALL" || activeCategory !== "ALL";
+        document.getElementById("resetBtn").classList.toggle("hidden", !isFiltered);
+      }
+      return rawData.items.filter(it =>
+        (year === "ALL" || String(it.year) === year) &&
+        (store === "ALL" || it.store === store) &&
+        (activeCategory === "ALL" || it.category === activeCategory)
+      );
+    }
+
+    function groupReceipts(items) {
+      const map = new Map();
+      for (const it of items) {
+        if (!map.has(it.transaction_id)) {
+          map.set(it.transaction_id, {
+            id: it.transaction_id,
+            receipt_number: it.receipt_number,
+            date: it.date,
+            datetime: it.datetime,
+            store: it.store,
+            store_address: it.store_address || storeShortName(it.store),
+            weekday: it.weekday,
+            hour: it.hour,
+            net_total: 0,
+            discount: 0,
+            items: [],
+          });
+        }
+        const rec = map.get(it.transaction_id);
+        rec.net_total += it.net_total;
+        rec.discount += it.item_discount;
+        rec.items.push(it);
+      }
+      return [...map.values()].sort((a, b) => b.datetime.localeCompare(a.datetime));
+    }
+
+    function renderAll() {
+      renderCategoryPills();
+      const items = getFilteredItems();
+      const receipts = groupReceipts(items);
+
+      if (items.length) {
+        const dates = items.map(i => i.date).sort();
+        document.getElementById("dateRangeLabel").textContent =
+          `${dates[0]} -> ${dates[dates.length - 1]}  •  ${receipts.length} trips • ${items.length} items`;
+      } else {
+        document.getElementById("dateRangeLabel").textContent = "Empty basket — try another filter or Sync New!";
+      }
+
+      renderKPIs(items, receipts);
+      renderHealthPulse(items);
+      renderPantry(items);
+      renderStoreSpots();
+      renderMonthlyChart(items);
+      renderCategoryChart(items);
+      renderWeekdayChart(items);
+      populatePriceSelector(items);
+      renderReceiptsWall(receipts);
+      loadBasketItems(items, receipts);
+    }
+
+    // === 4. HEALTH & HABIT PULSE (WEEKLY / MONTHLY COMPARISONS + HEATMAP) ===
+    function getPeriodsList(items) {
+      const key = habitGranularity === "month" ? "month" : "week";
+      return [...new Set(items.map(i => i[key]).filter(Boolean))].sort();
+    }
+
+    function renderHealthPulse(items) {
+      const periods = getPeriodsList(items);
+      const periodSel = document.getElementById("habitPeriodSelect");
+      const prevBtn = document.getElementById("habitPrevBtn");
+      const nextBtn = document.getElementById("habitNextBtn");
+
+      if (!periods.length) {
+        periodSel.innerHTML = `<option value="">No data</option>`;
+        document.getElementById("healthCardsGrid").innerHTML = "";
+        document.getElementById("habitQuickStats").innerHTML = "";
+        document.getElementById("habitMatrixTable").innerHTML = "";
+        document.getElementById("spotlightDown").innerHTML = "";
+        document.getElementById("spotlightUp").innerHTML = "";
+        if (charts.habit) { charts.habit.destroy(); charts.habit = null; }
+        return;
+      }
+
+      if (!habitPeriod || !periods.includes(habitPeriod)) {
+        habitPeriod = periods[periods.length - 1];
+      }
+
+      periodSel.innerHTML = [...periods].reverse().map(p =>
+        `<option value="${escapeHtml(p)}">${habitGranularity === "month" ? "📅" : "🗓️"} ${escapeHtml(p)}</option>`
+      ).join("");
+      periodSel.value = habitPeriod;
+
+      const curIdx = periods.indexOf(habitPeriod);
+      prevBtn.disabled = curIdx <= 0;
+      nextBtn.disabled = curIdx >= periods.length - 1;
+      prevBtn.style.opacity = curIdx <= 0 ? "0.4" : "1";
+      nextBtn.style.opacity = curIdx >= periods.length - 1 ? "0.4" : "1";
+
+      const pKey = habitGranularity === "month" ? "month" : "week";
+      const prevPeriod = curIdx > 0 ? periods[curIdx - 1] : null;
+
+      // 1) 6 Health Gauge Cards
+      const grid = document.getElementById("healthCardsGrid");
+      grid.innerHTML = HEALTH_GROUPS.map(g => {
+        const byPeriod = Object.fromEntries(periods.map(p => [p, 0]));
+        for (const it of items) {
+          if (it.health_group === g.key) byPeriod[it[pKey]] += (it.unit_amount || 0);
+        }
+        const vals = periods.map(p => byPeriod[p]);
+        const avg = vals.reduce((s, v) => s + v, 0) / periods.length;
+        const cur = byPeriod[habitPeriod] || 0;
+        const prev = prevPeriod ? (byPeriod[prevPeriod] || 0) : null;
+        const ratio = avg > 0 ? cur / avg : (cur > 0 ? 1.5 : 1);
+
+        let badgeText = "✅ On Track";
+        let badgeBg = "#e0f2fe";
+        if (g.invertGood) {
+          if (cur === 0) { badgeText = "🌟 Zero Treats"; badgeBg = "#bbf7d0"; }
+          else if (ratio <= 0.85) { badgeText = "🎉 Lighter!"; badgeBg = "#bbf7d0"; }
+          else if (ratio >= 1.25) { badgeText = "🍬 Treat Spike"; badgeBg = "#fecdd3"; }
+          else { badgeText = "😌 Normal"; badgeBg = "#fef08a"; }
+        } else {
+          if (cur === 0) { badgeText = "🚨 None Yet"; badgeBg = "#fecdd3"; }
+          else if (ratio < 0.75) { badgeText = "⚠️ Low vs Avg"; badgeBg = "#fed7aa"; }
+          else if (ratio >= 1.15) { badgeText = "🔥 Above Avg"; badgeBg = "#bbf7d0"; }
+          else { badgeText = "✅ On Track"; badgeBg = "#e0f2fe"; }
+        }
+
+        const barPct = avg > 0 ? Math.min(100, Math.round((cur / (avg * 1.5)) * 100)) : 0;
+        const selected = habitTarget === `GROUP:${g.key}`;
+
+        return `
+          <button data-target="GROUP:${escapeHtml(g.key)}"
+            class="health-card zine-btn text-left rounded-2xl p-3 flex flex-col justify-between gap-2 transition"
+            style="background:${selected ? "#7c3aed" : g.bg}; color:#f1eeff; border-color:${selected ? "#c4b5fd" : "#090814"}">
+            <div class="flex items-start justify-between gap-1">
+              <span class="text-2xl leading-none">${g.icon}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-stone-900 text-stone-900"
+                style="background:${badgeBg}">
+                ${badgeText}
+              </span>
+            </div>
+            <div>
+              <div class="text-xs font-bold opacity-80">${escapeHtml(g.key)}</div>
+              <div class="text-lg font-mono font-bold leading-tight mt-0.5">${fmtUnitVal(cur, g.unit)}</div>
+              <div class="text-[10px] font-mono mt-1 ${selected ? "text-stone-300" : "text-stone-600"}">
+                avg ${fmtUnitVal(avg, g.unit)}${prev !== null ? ` • prev ${fmtUnitVal(prev, g.unit)}` : ""}
+              </div>
+              <div class="mt-1.5 h-1.5 w-full bg-white/70 border border-stone-900 rounded-full overflow-hidden">
+                <div class="h-full" style="width:${barPct}%; background:${g.accent}"></div>
+              </div>
+            </div>
+          </button>`;
+      }).join("");
+
+      grid.querySelectorAll(".health-card").forEach(btn => {
+        btn.addEventListener("click", () => {
+          habitTarget = btn.dataset.target;
+          renderHealthPulse(getFilteredItems());
+        });
+      });
+
+      // 2) Populate Group + Product Selector
+      const itemCounts = {}, itemIcons = {};
+      for (const it of items) {
+        if (it.name.startsWith("Torba") || it.name.startsWith("Kaucja")) continue;
+        itemCounts[it.name] = (itemCounts[it.name] || 0) + 1;
+        itemIcons[it.name] = it.icon;
+      }
+      const recurringItems = Object.entries(itemCounts)
+        .filter(([, c]) => c >= 2)
+        .sort((a, b) => b[1] - a[1]);
+
+      const targetSel = document.getElementById("habitTargetSelect");
+      targetSel.innerHTML =
+        `<optgroup label="🥗 Health Groups">` +
+        HEALTH_GROUPS.map(g => `<option value="GROUP:${escapeHtml(g.key)}">${g.icon} ${escapeHtml(g.key)} (${g.unit})</option>`).join("") +
+        `</optgroup><optgroup label="🛒 Specific Products">` +
+        recurringItems.map(([name, c]) => `<option value="ITEM:${escapeHtml(name)}">${itemIcons[name]} ${escapeHtml(name)} (${c}×)</option>`).join("") +
+        `</optgroup>`;
+
+      if ([...targetSel.options].some(o => o.value === habitTarget)) {
+        targetSel.value = habitTarget;
+      } else {
+        habitTarget = "GROUP:Eggs";
+        targetSel.value = habitTarget;
+      }
+
+      renderHabitChart(items, periods);
+      renderHabitSpotlights(items, periods);
+      renderHabitMatrix(items, periods);
+    }
+
+    function renderHabitChart(items, periods) {
+      const pKey = habitGranularity === "month" ? "month" : "week";
+      const visiblePeriods = habitGranularity === "week" ? periods.slice(-16) : periods;
+      const isGroup = habitTarget.startsWith("GROUP:");
+      const targetKey = habitTarget.slice(isGroup ? 6 : 5);
+
+      const matching = items.filter(it => isGroup ? it.health_group === targetKey : it.name === targetKey);
+      const groupMeta = isGroup ? HEALTH_GROUPS.find(g => g.key === targetKey) : null;
+      const unitLabel = habitMetric === "spend"
+        ? "zł"
+        : (groupMeta ? groupMeta.unit : (matching[0]?.unit_label || "pcs"));
+
+      const allTotals = Object.fromEntries(periods.map(p => [p, 0]));
+      for (const it of matching) {
+        allTotals[it[pKey]] += (habitMetric === "spend" ? it.net_total : (it.unit_amount || 0));
+      }
+
+      const avgAll = periods.reduce((s, p) => s + allTotals[p], 0) / (periods.length || 1);
+      const curIdx = periods.indexOf(habitPeriod);
+      const prevVal = curIdx > 0 ? allTotals[periods[curIdx - 1]] : null;
+      const curVal = allTotals[habitPeriod] || 0;
+      const peakEntry = Object.entries(allTotals).sort((a, b) => b[1] - a[1])[0] || ["—", 0];
+      const diffPct = avgAll > 0 ? ((curVal - avgAll) / avgAll) * 100 : 0;
+
+      const icon = groupMeta ? groupMeta.icon : (matching[0]?.icon || "📊");
+      document.getElementById("habitChartTitle").textContent =
+        `${icon} ${targetKey} — ${habitGranularity === "month" ? "Month by Month" : "Week by Week"}`;
+      document.getElementById("habitChartSub").textContent =
+        `Selected (${habitPeriod}) is ${diffPct >= 0 ? "+" : ""}${diffPct.toFixed(0)}% vs your personal average · Click any bar to inspect that ${habitGranularity}`;
+
+      document.getElementById("habitQuickStats").innerHTML = `
+        <div class="rounded-xl border border-stone-900 bg-yellow-100 px-2.5 py-1.5">
+          <div class="text-[10px] text-stone-600 uppercase">Selected (${escapeHtml(habitPeriod)})</div>
+          <div class="font-bold text-sm">${fmtUnitVal(curVal, unitLabel)}</div>
+        </div>
+        <div class="rounded-xl border border-stone-900 bg-stone-50 px-2.5 py-1.5">
+          <div class="text-[10px] text-stone-600 uppercase">Previous</div>
+          <div class="font-bold text-sm">${prevVal !== null ? fmtUnitVal(prevVal, unitLabel) : "—"}</div>
+        </div>
+        <div class="rounded-xl border border-stone-900 bg-rose-50 px-2.5 py-1.5">
+          <div class="text-[10px] text-stone-600 uppercase">Your Average</div>
+          <div class="font-bold text-sm">${fmtUnitVal(avgAll, unitLabel)}</div>
+        </div>
+        <div class="rounded-xl border border-stone-900 bg-emerald-50 px-2.5 py-1.5">
+          <div class="text-[10px] text-stone-600 uppercase">Best (${escapeHtml(peakEntry[0])})</div>
+          <div class="font-bold text-sm">${fmtUnitVal(peakEntry[1], unitLabel)}</div>
+        </div>`;
+
+      const barVals = visiblePeriods.map(p => Number((allTotals[p] || 0).toFixed(2)));
+      const avgLine = visiblePeriods.map(() => Number(avgAll.toFixed(2)));
+
+      if (charts.habit) charts.habit.destroy();
+      charts.habit = new Chart(document.getElementById("habitCompareChart"), {
+        type: "bar",
+        data: {
+          labels: visiblePeriods,
+          datasets: [
+            {
+              label: `${targetKey} (${unitLabel})`,
+              data: barVals,
+              backgroundColor: visiblePeriods.map(p =>
+                p === habitPeriod ? "#facc15" : (groupMeta ? groupMeta.accent : "#38bdf8")
+              ),
+              borderColor: "#1c1917",
+              borderWidth: 2,
+              borderRadius: 7,
+              order: 2,
+            },
+            {
+              label: `Your Avg (${avgAll.toFixed(1)} ${unitLabel})`,
+              data: avgLine,
+              type: "line",
+              borderColor: "#ef4444",
+              borderWidth: 2.5,
+              borderDash: [6, 5],
+              pointRadius: 0,
+              fill: false,
+              order: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            habitPeriod = visiblePeriods[elements[0].index];
+            renderHealthPulse(getFilteredItems());
+          },
+          plugins: {
+            legend: { labels: { boxWidth: 12, usePointStyle: true, font: { size: 11, weight: "600" } } },
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10, family: "JetBrains Mono" } } },
+            y: { beginAtZero: true, ticks: { callback: v => `${v} ${unitLabel}` } },
+          },
+        },
+      });
+    }
+
+    function renderHabitSpotlights(items, periods) {
+      const pKey = habitGranularity === "month" ? "month" : "week";
+      document.getElementById("spotlightSub").textContent = `${habitPeriod} vs your ${habitGranularity}ly average`;
+
+      const byName = {};
+      for (const it of items) {
+        if (it.name.startsWith("Torba") || it.name.startsWith("Kaucja")) continue;
+        if (!byName[it.name]) {
+          byName[it.name] = { name: it.name, icon: it.icon, unit: it.unit_label || "pcs", map: {}, activePeriods: new Set() };
+        }
+        byName[it.name].map[it[pKey]] = (byName[it.name].map[it[pKey]] || 0) + (it.unit_amount || 0);
+        byName[it.name].activePeriods.add(it[pKey]);
+      }
+
+      const deltas = Object.values(byName)
+        .filter(s => s.activePeriods.size >= 3)
+        .map(s => {
+          const total = Object.values(s.map).reduce((a, b) => a + b, 0);
+          const avg = total / periods.length;
+          const cur = s.map[habitPeriod] || 0;
+          const pct = avg > 0 ? ((cur - avg) / avg) * 100 : 0;
+          return { ...s, cur, avg, pct };
+        });
+
+      const down = deltas.filter(d => d.pct <= -20).sort((a, b) => a.pct - b.pct).slice(0, 4);
+      const up = deltas.filter(d => d.pct >= 20).sort((a, b) => b.pct - a.pct).slice(0, 4);
+
+      const renderRow = (d, isUp) => `
+        <button data-item="${escapeHtml(d.name)}"
+          class="spot-item w-full text-left flex items-center justify-between gap-2 bg-white hover:bg-yellow-50 border border-stone-900 rounded-xl px-2.5 py-1.5 cursor-pointer transition">
+          <span class="truncate font-bold">${d.icon} ${escapeHtml(d.name)}</span>
+          <span class="shrink-0 font-mono text-[11px] font-bold ${isUp ? "text-emerald-700" : "text-rose-700"}">
+            ${fmtUnitVal(d.cur, d.unit)} <span class="opacity-65">(avg ${d.avg.toFixed(1)})</span>
+          </span>
+        </button>`;
+
+      document.getElementById("spotlightDown").innerHTML = down.length
+        ? down.map(d => renderRow(d, false)).join("")
+        : `<div class="font-hand text-base text-stone-500">Nothing noticeably down this ${habitGranularity}!</div>`;
+
+      document.getElementById("spotlightUp").innerHTML = up.length
+        ? up.map(d => renderRow(d, true)).join("")
+        : `<div class="font-hand text-base text-stone-500">Pretty steady across all staples!</div>`;
+
+      document.querySelectorAll(".spot-item").forEach(btn => {
+        btn.addEventListener("click", () => {
+          habitTarget = `ITEM:${btn.dataset.item}`;
+          renderHealthPulse(getFilteredItems());
+        });
+      });
+    }
+
+    function renderHabitMatrix(items, periods) {
+      const pKey = habitGranularity === "month" ? "month" : "week";
+      const recent = periods.slice(-6);
+      const table = document.getElementById("habitMatrixTable");
+
+      // Build rows: 6 health groups + top 6 individual food staples
+      const rows = [];
+
+      for (const g of HEALTH_GROUPS) {
+        const allMap = Object.fromEntries(periods.map(p => [p, 0]));
+        for (const it of items) {
+          if (it.health_group === g.key) allMap[it[pKey]] += (it.unit_amount || 0);
+        }
+        const avg = periods.reduce((s, p) => s + allMap[p], 0) / periods.length;
+        rows.push({
+          target: `GROUP:${g.key}`,
+          label: `${g.icon} ${g.key}`,
+          unit: g.unit,
+          avg,
+          invertGood: g.invertGood,
+          values: recent.map(p => allMap[p] || 0),
+          isGroup: true,
+        });
+      }
+
+      // Top 6 individual staples by frequency
+      const freq = {};
+      for (const it of items) {
+        if (it.name.startsWith("Torba") || it.name.startsWith("Kaucja")) continue;
+        if (!freq[it.name]) freq[it.name] = { name: it.name, icon: it.icon, unit: it.unit_label || "pcs", count: 0, map: {} };
+        freq[it.name].count += 1;
+        freq[it.name].map[it[pKey]] = (freq[it.name].map[it[pKey]] || 0) + (it.unit_amount || 0);
+      }
+      const topSingles = Object.values(freq).sort((a, b) => b.count - a.count).slice(0, 6);
+      for (const s of topSingles) {
+        const total = Object.values(s.map).reduce((a, b) => a + b, 0);
+        rows.push({
+          target: `ITEM:${s.name}`,
+          label: `${s.icon} ${s.name}`,
+          unit: s.unit,
+          avg: total / periods.length,
+          invertGood: false,
+          values: recent.map(p => s.map[p] || 0),
+          isGroup: false,
+        });
+      }
+
+      const cellColor = (val, avg, invertGood) => {
+        if (avg <= 0) return "bg-stone-50 text-stone-400";
+        const ratio = val / avg;
+        if (invertGood) {
+          if (val === 0 || ratio <= 0.8) return "bg-emerald-200 text-stone-900 font-bold";
+          if (ratio >= 1.25) return "bg-rose-200 text-stone-900 font-bold";
+          return "bg-amber-100 text-stone-900";
+        }
+        if (val === 0) return "bg-rose-100 text-rose-700";
+        if (ratio < 0.75) return "bg-orange-100 text-stone-900";
+        if (ratio >= 1.15) return "bg-emerald-200 text-stone-900 font-bold";
+        return "bg-amber-100 text-stone-900";
+      };
+
+      const shortCell = (val, unit) => {
+        if (val === 0) return "0";
+        if (unit === "kg") return `${val.toFixed(1)}kg`;
+        if (unit === "eggs") return `${Math.round(val)}`;
+        return `${Math.round(val)}`;
+      };
+
+      table.innerHTML = `
+        <thead>
+          <tr class="border-b-2 border-stone-900 font-mono text-[11px] text-stone-600">
+            <th class="text-left py-2 pr-3">Health Group / Staple</th>
+            ${recent.map(p => `
+              <th class="text-center py-2 px-1.5 ${p === habitPeriod ? "bg-yellow-200 text-stone-950 rounded-t-lg font-bold" : ""}">
+                ${escapeHtml(p)}
+              </th>`).join("")}
+            <th class="text-right py-2 pl-2">Avg</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-stone-200">
+          ${rows.map(r => `
+            <tr data-target="${escapeHtml(r.target)}"
+                class="matrix-row hover:bg-yellow-50 cursor-pointer transition ${habitTarget === r.target ? "bg-yellow-100/70" : ""}">
+              <td class="py-1.5 pr-3 font-bold truncate max-w-[200px]">
+                ${escapeHtml(r.label)}
+                ${r.isGroup ? `<span class="ml-1 text-[9px] font-mono uppercase bg-stone-200 px-1.5 py-0.5 rounded">${r.unit}</span>` : ""}
+              </td>
+              ${r.values.map((v, i) => `
+                <td class="py-1.5 px-1 text-center font-mono">
+                  <span class="inline-block min-w-[44px] px-1.5 py-0.5 rounded-lg border border-stone-900/40 ${cellColor(v, r.avg, r.invertGood)} ${recent[i] === habitPeriod ? "ring-2 ring-stone-900" : ""}">
+                    ${shortCell(v, r.unit)}
+                  </span>
+                </td>`).join("")}
+              <td class="py-1.5 pl-2 text-right font-mono text-stone-600 whitespace-nowrap">
+                ${r.unit === "kg" ? r.avg.toFixed(1) + "kg" : r.avg.toFixed(1)}
+              </td>
+            </tr>`).join("")}
+        </tbody>`;
+
+      table.querySelectorAll(".matrix-row").forEach(tr => {
+        tr.addEventListener("click", () => {
+          habitTarget = tr.dataset.target;
+          renderHealthPulse(getFilteredItems());
+          document.getElementById("habitCompareChart").scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+    }
+
+    // === 5. STORES, KPIs & PANTRY ===
+    function renderStoreSpots() {
+      const activeStore = document.getElementById("storeFilter").value;
+      const itemsNoStoreFilter = getFilteredItems(true);
+      const receipts = groupReceipts(itemsNoStoreFilter);
+
+      const agg = {};
+      for (const s of rawData.stores) {
+        agg[s] = { code: s, addr: storeShortName(s), trips: 0, spent: 0 };
+      }
+      for (const r of receipts) {
+        if (!agg[r.store]) agg[r.store] = { code: r.store, addr: storeShortName(r.store), trips: 0, spent: 0 };
+        agg[r.store].trips += 1;
+        agg[r.store].spent += r.net_total;
+      }
+
+      const list = Object.values(agg).sort((a, b) => b.trips - a.trips);
+      document.getElementById("storeCountBadge").textContent = `${list.length} stores`;
+
+      const colors = ["#2d2459", "#1e324f", "#342454", "#3a224d", "#232c54"];
+      const grid = document.getElementById("storeSpotsGrid");
+      grid.innerHTML = list.map((st, idx) => {
+        const isSelected = activeStore === st.code;
+        const bg = isSelected ? "#7c3aed" : colors[idx % colors.length];
+        const fg = "#f1eeff";
+        const subFg = isSelected ? "text-purple-100" : "text-purple-200/80";
+        return `
+          <button data-store="${escapeHtml(st.code)}"
+            class="store-spot-btn zine-btn text-left rounded-2xl p-3.5 flex flex-col justify-between gap-2"
+            style="background:${bg}; color:${fg}">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-lg leading-none">📍</span>
+              <span class="font-mono text-[10px] font-bold px-2 py-0.5 rounded-full border border-current opacity-80">
+                #${escapeHtml(st.code)}
+              </span>
+            </div>
+            <div>
+              <div class="text-sm font-bold leading-snug">${escapeHtml(st.addr)}</div>
+              <div class="mt-1 flex items-center justify-between font-mono text-xs ${subFg}">
+                <span>${st.trips} ${st.trips === 1 ? "trip" : "trips"}</span>
+                <span class="font-bold">${fmtPLN(st.spent)}</span>
+              </div>
+            </div>
+          </button>`;
+      }).join("");
+
+      grid.querySelectorAll(".store-spot-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const sel = document.getElementById("storeFilter");
+          sel.value = sel.value === btn.dataset.store ? "ALL" : btn.dataset.store;
+          renderAll();
+        });
+      });
+    }
+
+    function renderKPIs(items, receipts) {
+      const totalSpent = items.reduce((s, i) => s + i.net_total, 0);
+      const totalSaved = items.reduce((s, i) => s + i.item_discount, 0);
+      const gross = totalSpent + totalSaved;
+      const savePct = gross > 0 ? (totalSaved / gross) * 100 : 0;
+      const months = new Set(items.map(i => i.month)).size || 1;
+      const avgBasket = receipts.length ? totalSpent / receipts.length : 0;
+
+      const rank = document.getElementById("rankBadge");
+      rank.classList.remove("hidden");
+      if (receipts.length >= 100) rank.textContent = "🐞 Ladybug Legend";
+      else if (receipts.length >= 50) rank.textContent = "🛒 Cart Captain";
+      else if (receipts.length >= 20) rank.textContent = "🌿 Produce Pal";
+      else rank.textContent = "✨ Fresh Explorer";
+
+      const hourCounts = { morning: 0, afternoon: 0, evening: 0 };
+      for (const r of receipts) {
+        if (r.hour < 12) hourCounts.morning++;
+        else if (r.hour < 18) hourCounts.afternoon++;
+        else hourCounts.evening++;
+      }
+      const peakTime = Object.entries(hourCounts).sort((a, b) => b[1] - a[1])[0]?.[0] || "evening";
+      const timeLabel = peakTime === "morning" ? "Early Bird" : peakTime === "afternoon" ? "Daytime" : "Night Owl";
+
+      const catTotals = {};
+      for (const it of items) catTotals[it.category] = (catTotals[it.category] || 0) + it.net_total;
+      const topCat = Object.entries(catTotals).sort((a, b) => b[1] - a[1])[0];
+      const topMeta = topCat ? (CATEGORY_META[topCat[0]] || CATEGORY_META.Other) : CATEGORY_META.Other;
+
+      const bags = items.filter(i => i.name.includes("Torba")).length;
+
+      document.getElementById("kpiSpent").textContent = fmtPLN(totalSpent);
+      document.getElementById("kpiSpentSub").textContent = `~${fmtPLN(totalSpent / months)} per active month`;
+
+      document.getElementById("kpiSaved").textContent = fmtPLN(totalSaved);
+      document.getElementById("kpiSavedSub").textContent = `${savePct.toFixed(1)}% saved (${Math.floor(totalSaved / 5)} free snacks!)`;
+
+      document.getElementById("kpiTrips").textContent = `${receipts.length} trips`;
+      document.getElementById("kpiTripsSub").textContent = `Avg ${fmtPLN(avgBasket)} • ${bags} bags bought`;
+
+      document.getElementById("kpiVibe").textContent = `${topMeta.icon} ${timeLabel}`;
+      document.getElementById("kpiVibeSub").textContent = topCat ? `#1 obsession: ${topCat[0]}` : "No vibe yet";
+    }
+
+    function renderPantry(items) {
+      const q = document.getElementById("pantrySearch").value.trim().toLowerCase();
+      const agg = {};
+      for (const it of items) {
+        if (!agg[it.name]) {
+          agg[it.name] = { name: it.name, icon: it.icon, cat: it.category, count: 0, spent: 0, priceSum: 0 };
+        }
+        agg[it.name].count += 1;
+        agg[it.name].spent += it.net_total;
+        agg[it.name].priceSum += it.unit_price;
+      }
+
+      let list = Object.values(agg);
+      if (q) list = list.filter(p => p.name.toLowerCase().includes(q) || p.cat.toLowerCase().includes(q));
+      list.sort((a, b) => pantrySort === "spend" ? b.spent - a.spent : b.count - a.count);
+      list = list.slice(0, 36);
+
+      const grid = document.getElementById("pantryGrid");
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-10 font-hand text-xl text-stone-500">Nothing in this aisle!</div>`;
+        return;
+      }
+
+      grid.innerHTML = list.map(p => {
+        const meta = CATEGORY_META[p.cat] || CATEGORY_META.Other;
+        const rarity = getRarity(p.count);
+        return `
+          <button data-item-name="${escapeHtml(p.name)}" data-icon="${p.icon}"
+            class="pantry-card zine-btn text-left rounded-2xl p-3 flex flex-col justify-between relative min-h-[124px]"
+            style="background:${meta.bg}">
+            <div class="flex items-start justify-between gap-1">
+              <div class="w-11 h-11 rounded-xl bg-white sticker flex items-center justify-center text-2xl shrink-0">
+                ${p.icon}
+              </div>
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border border-stone-900"
+                style="background:${rarity.bg}; color:${rarity.text}">
+                ${rarity.label}
+              </span>
+            </div>
+            <div class="mt-2.5">
+              <div class="text-xs font-bold leading-snug line-clamp-2 text-stone-900">${escapeHtml(p.name)}</div>
+              <div class="mt-1.5 flex items-center justify-between font-mono text-[11px]">
+                <span class="bg-white/80 px-1.5 py-0.5 rounded-md border border-stone-900/30 font-bold">${p.count}×</span>
+                <span class="font-bold text-stone-900">${fmtPLN(p.spent)}</span>
+              </div>
+            </div>
+          </button>`;
+      }).join("");
+
+      grid.querySelectorAll(".pantry-card").forEach(card => {
+        card.addEventListener("click", (e) => {
+          spawnFoodPop(e.clientX, e.clientY, card.dataset.icon);
+          const itemName = card.dataset.itemName;
+          // Update BOTH the Habit Comparison chart and the Price Inflation chart
+          habitTarget = `ITEM:${itemName}`;
+          renderHealthPulse(getFilteredItems());
+
+          const sel = document.getElementById("priceItemSelect");
+          if (![...sel.options].some(o => o.value === itemName)) {
+            const opt = document.createElement("option");
+            opt.value = itemName;
+            opt.textContent = `${card.dataset.icon} ${itemName}`;
+            sel.prepend(opt);
+          }
+          sel.value = itemName;
+          renderPriceChart(getFilteredItems());
+          document.getElementById("habitCompareChart").scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+      });
+    }
+
+    // === 6. 2D PHYSICS GROCERY BASKET ===
+    const physics = {
+      canvas: null, ctx: null, bodies: [], w: 400, h: 340,
+      dragged: null, hovered: null, mouse: { x: 0, y: 0, px: 0, py: 0 }, rafId: null,
+    };
+
+    function initPhysicsCanvas() {
+      physics.canvas = document.getElementById("basketCanvas");
+      physics.ctx = physics.canvas.getContext("2d");
+
+      const resize = () => {
+        const rect = physics.canvas.parentElement.getBoundingClientRect();
+        const dpr = window.devicePixelRatio || 1;
+        physics.w = rect.width;
+        physics.h = rect.height;
+        physics.canvas.width = rect.width * dpr;
+        physics.canvas.height = rect.height * dpr;
+        physics.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      };
+      resize();
+      window.addEventListener("resize", resize);
+
+      const getPos = (e) => {
+        const rect = physics.canvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - rect.left, y: clientY - rect.top };
+      };
+
+      const findBodyAt = (x, y) => {
+        for (let i = physics.bodies.length - 1; i >= 0; i--) {
+          const b = physics.bodies[i];
+          if (Math.hypot(x - b.x, y - b.y) <= b.r) return b;
+        }
+        return null;
+      };
+
+      physics.canvas.addEventListener("mousedown", (e) => {
+        const pos = getPos(e);
+        physics.mouse.x = physics.mouse.px = pos.x;
+        physics.mouse.y = physics.mouse.py = pos.y;
+        physics.dragged = findBodyAt(pos.x, pos.y);
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        const pos = getPos(e);
+        physics.mouse.px = physics.mouse.x;
+        physics.mouse.py = physics.mouse.y;
+        physics.mouse.x = pos.x;
+        physics.mouse.y = pos.y;
+
+        const tooltip = document.getElementById("basketTooltip");
+        const target = physics.dragged || findBodyAt(pos.x, pos.y);
+        physics.hovered = target;
+        if (target) {
+          tooltip.classList.remove("hidden");
+          tooltip.textContent = `${target.icon} ${target.name} • ${fmtPLN(target.price)}`;
+        } else {
+          tooltip.classList.add("hidden");
+        }
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (physics.dragged) {
+          physics.dragged.vx = (physics.mouse.x - physics.mouse.px) * 1.1;
+          physics.dragged.vy = (physics.mouse.y - physics.mouse.py) * 1.1;
+          physics.dragged = null;
+        }
+      });
+
+      physics.canvas.addEventListener("mouseleave", () => {
+        if (!physics.dragged) document.getElementById("basketTooltip").classList.add("hidden");
+      });
+
+      const step = () => {
+        const { ctx, w, h, bodies } = physics;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.strokeStyle = "rgba(196, 181, 253, 0.14)";
+        ctx.lineWidth = 2;
+        for (let y = h - 90; y < h; y += 22) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+        }
+        ctx.restore();
+
+        for (const b of bodies) {
+          if (b === physics.dragged) {
+            b.x = physics.mouse.x; b.y = physics.mouse.y; b.vx = 0; b.vy = 0;
+          } else {
+            b.vy += 0.42; b.vx *= 0.992; b.vy *= 0.992;
+            b.x += b.vx; b.y += b.vy; b.rot += b.vx * 0.015;
+          }
+          if (b.x - b.r < 6) { b.x = 6 + b.r; b.vx *= -0.55; }
+          if (b.x + b.r > w - 6) { b.x = w - 6 - b.r; b.vx *= -0.55; }
+          if (b.y + b.r > h - 6) { b.y = h - 6 - b.r; b.vy *= -0.45; b.vx *= 0.92; }
+          if (b.y - b.r < -120) { b.y = -120 + b.r; }
+        }
+
+        for (let pass = 0; pass < 2; pass++) {
+          for (let i = 0; i < bodies.length; i++) {
+            for (let j = i + 1; j < bodies.length; j++) {
+              const a = bodies[i], b = bodies[j];
+              const dx = b.x - a.x, dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy) || 0.001;
+              const minDist = a.r + b.r + 1.5;
+              if (dist < minDist) {
+                const overlap = (minDist - dist) * 0.5;
+                const nx = dx / dist, ny = dy / dist;
+                if (a !== physics.dragged) { a.x -= nx * overlap; a.y -= ny * overlap; }
+                if (b !== physics.dragged) { b.x += nx * overlap; b.y += ny * overlap; }
+                const velAlongNormal = (b.vx - a.vx) * nx + (b.vy - a.vy) * ny;
+                if (velAlongNormal < 0) {
+                  const impulse = -0.65 * velAlongNormal;
+                  if (a !== physics.dragged) { a.vx -= impulse * nx; a.vy -= impulse * ny; }
+                  if (b !== physics.dragged) { b.vx += impulse * nx; b.vy += impulse * ny; }
+                }
+              }
+            }
+          }
+        }
+
+        for (const b of bodies) {
+          ctx.save();
+          ctx.translate(b.x, b.y);
+          ctx.rotate(b.rot);
+
+          ctx.beginPath(); ctx.arc(3, 3, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = "#1c1917"; ctx.fill();
+
+          ctx.beginPath(); ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = b === physics.hovered ? "#fef08a" : b.bg;
+          ctx.fill();
+          ctx.lineWidth = 2.4; ctx.strokeStyle = "#1c1917"; ctx.stroke();
+
+          ctx.font = `${Math.round(b.r * 1.1)}px "Segoe UI Emoji", "Apple Color Emoji", sans-serif`;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText(b.icon, 0, 2);
+          ctx.restore();
+        }
+
+        physics.rafId = requestAnimationFrame(step);
+      };
+
+      if (physics.rafId) cancelAnimationFrame(physics.rafId);
+      step();
+    }
+
+    function loadBasketItems(items, receipts) {
+      let chosen = [];
+      let label = "";
+
+      if (basketMode === "custom" && customBasketReceiptId) {
+        const rec = receipts.find(r => r.id === customBasketReceiptId);
+        if (rec) {
+          chosen = rec.items;
+          label = `${rec.date} @ ${rec.store_address} (${rec.items.length} items • ${fmtPLN(rec.net_total)})`;
+        } else {
+          basketMode = "latest";
+        }
+      }
+      if (basketMode === "latest" && receipts.length) {
+        const rec = receipts[0];
+        chosen = rec.items;
+        label = `Latest: ${rec.date} @ ${rec.store_address} (${fmtPLN(rec.net_total)})`;
+      } else if (basketMode === "biggest" && receipts.length) {
+        const rec = [...receipts].sort((a, b) => b.net_total - a.net_total)[0];
+        chosen = rec.items;
+        label = `Biggest haul: ${rec.date} @ ${rec.store_address} (${fmtPLN(rec.net_total)})`;
+      } else if (basketMode === "top") {
+        const agg = {};
+        for (const it of items) {
+          if (!agg[it.name]) agg[it.name] = { name: it.name, icon: it.icon, category: it.category, net_total: 0 };
+          agg[it.name].net_total += it.net_total;
+        }
+        chosen = Object.values(agg).sort((a, b) => b.net_total - a.net_total).slice(0, 18);
+        label = `Your Top ${chosen.length} Biedronka staples (sized by total spend!)`;
+      }
+
+      document.getElementById("basketTitle").textContent = label || "Empty basket!";
+      const maxPrice = Math.max(...chosen.map(c => c.net_total), 1);
+
+      physics.bodies = chosen.slice(0, 28).map((it, idx) => {
+        const meta = CATEGORY_META[it.category] || CATEGORY_META.Other;
+        const r = Math.max(19, Math.min(34, 19 + (it.net_total / maxPrice) * 14));
+        return {
+          x: 40 + Math.random() * Math.max(physics.w - 80, 100),
+          y: -20 - idx * 24,
+          vx: (Math.random() - 0.5) * 3,
+          vy: Math.random() * 2,
+          r,
+          rot: (Math.random() - 0.5) * 0.5,
+          icon: it.icon,
+          name: it.name,
+          price: it.net_total,
+          bg: meta.color,
+        };
+      });
+    }
+
+    function shakeBasket() {
+      for (const b of physics.bodies) {
+        b.vy = -(8 + Math.random() * 9);
+        b.vx = (Math.random() - 0.5) * 12;
+      }
+    }
+
+    function updateBasketButtons() {
+      const map = { latest: "basketModeLatest", biggest: "basketModeBiggest", top: "basketModeTop" };
+      Object.entries(map).forEach(([mode, id]) => {
+        const active = basketMode === mode;
+        document.getElementById(id).className = `zine-btn text-[11px] font-bold px-2.5 py-1 rounded-lg ${active ? "bg-stone-900 text-white" : "bg-white text-stone-900"}`;
+      });
+    }
+
+    // === 7. ILLUSTRATED CHARTS ===
+    function renderMonthlyChart(items) {
+      const byMonth = {};
+      for (const it of items) {
+        if (!byMonth[it.month]) byMonth[it.month] = { spent: 0, saved: 0 };
+        byMonth[it.month].spent += it.net_total;
+        byMonth[it.month].saved += it.item_discount;
+      }
+      const labels = Object.keys(byMonth).sort();
+      const spentVals = labels.map(m => Number(byMonth[m].spent.toFixed(2)));
+      const savedVals = labels.map(m => Number(byMonth[m].saved.toFixed(2)));
+
+      if (charts.monthly) charts.monthly.destroy();
+      charts.monthly = new Chart(document.getElementById("monthlyChart"), {
+        type: "bar",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: "Net Spent (zł)", data: spentVals,
+              backgroundColor: "#4ade80", hoverBackgroundColor: "#22c55e",
+              borderColor: "#1c1917", borderWidth: 2, borderRadius: 8, order: 2,
+            },
+            {
+              label: "Discounts Saved (zł)", data: savedVals, type: "line",
+              borderColor: "#ef4444", backgroundColor: "#facc15", borderWidth: 3,
+              borderDash: [5, 4], pointRadius: 4.5, pointBorderColor: "#1c1917",
+              pointBorderWidth: 2, tension: 0.3, order: 1,
+            },
+          ],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: "index", intersect: false },
+          plugins: { legend: { labels: { boxWidth: 12, usePointStyle: true, font: { size: 12, weight: "600" } } } },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 10, family: "JetBrains Mono" } } },
+            y: { beginAtZero: true, ticks: { callback: v => `${v} zł` } },
+          },
+        },
+      });
+    }
+
+    function renderCategoryChart(items) {
+      const totals = {};
+      for (const it of items) totals[it.category] = (totals[it.category] || 0) + it.net_total;
+      const entries = Object.entries(totals).sort((a, b) => b[1] - a[1]);
+      const grandTotal = entries.reduce((s, e) => s + e[1], 0) || 1;
+
+      if (charts.category) charts.category.destroy();
+      charts.category = new Chart(document.getElementById("categoryChart"), {
+        type: "doughnut",
+        data: {
+          labels: entries.map(e => e[0]),
+          datasets: [{
+            data: entries.map(e => Number(e[1].toFixed(2))),
+            backgroundColor: entries.map(e => (CATEGORY_META[e[0]] || CATEGORY_META.Other).color),
+            borderColor: "#1c1917", borderWidth: 2.5,
+          }],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: "58%",
+          onClick: (_, elements) => {
+            if (!elements.length) return;
+            const clicked = entries[elements[0].index][0];
+            activeCategory = activeCategory === clicked ? "ALL" : clicked;
+            renderAll();
+          },
+          plugins: { legend: { display: false } },
+        },
+      });
+
+      const legendEl = document.getElementById("categoryLegend");
+      legendEl.innerHTML = entries.map(([cat, val]) => {
+        const pct = (val / grandTotal) * 100;
+        const meta = CATEGORY_META[cat] || CATEGORY_META.Other;
+        return `
+          <button data-cat="${escapeHtml(cat)}" class="cat-legend-btn w-full text-left hover:bg-amber-50 rounded-xl p-1.5 transition">
+            <div class="flex items-center justify-between mb-1">
+              <span class="font-bold flex items-center gap-1.5">
+                <span>${meta.icon}</span><span>${escapeHtml(cat)}</span>
+              </span>
+              <span class="font-mono font-bold">${fmtPLN(val)} <span class="text-stone-500">(${pct.toFixed(0)}%)</span></span>
+            </div>
+            <div class="h-2 w-full bg-stone-200 border border-stone-900 rounded-full overflow-hidden">
+              <div class="h-full" style="width:${pct}%; background:${meta.color}"></div>
+            </div>
+          </button>`;
+      }).join("");
+
+      legendEl.querySelectorAll(".cat-legend-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const cat = btn.dataset.cat;
+          activeCategory = activeCategory === cat ? "ALL" : cat;
+          renderAll();
+        });
+      });
+    }
+
+    function renderWeekdayChart(items) {
+      const sums = Array(7).fill(0);
+      for (const it of items) sums[it.weekday] += it.net_total;
+      const maxVal = Math.max(...sums, 1);
+
+      if (charts.weekday) charts.weekday.destroy();
+      charts.weekday = new Chart(document.getElementById("weekdayChart"), {
+        type: "bar",
+        data: {
+          labels: WEEKDAYS,
+          datasets: [{
+            label: "Spent (zł)", data: sums.map(v => Number(v.toFixed(2))),
+            backgroundColor: sums.map(v => v === maxVal ? "#f43f5e" : "#60a5fa"),
+            borderColor: "#1c1917", borderWidth: 2, borderRadius: 8,
+          }],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { callback: v => `${v} zł` } } },
+        },
+      });
+    }
+
+    function populatePriceSelector(items) {
+      const counts = {}, icons = {};
+      for (const it of items) {
+        counts[it.name] = (counts[it.name] || 0) + 1;
+        icons[it.name] = it.icon;
+      }
+      const recurring = Object.entries(counts)
+        .filter(([name, c]) => c >= 2 && !name.startsWith("Torba") && !name.startsWith("Kaucja"))
+        .sort((a, b) => b[1] - a[1]);
+
+      const sel = document.getElementById("priceItemSelect");
+      const prev = sel.value;
+      sel.innerHTML = recurring.map(([name, c]) =>
+        `<option value="${escapeHtml(name)}">${icons[name]} ${escapeHtml(name)} (${c}×)</option>`
+      ).join("");
+
+      if (recurring.some(([n]) => n === prev)) sel.value = prev;
+      renderPriceChart(items);
+    }
+
+    function renderPriceChart(items) {
+      const selected = document.getElementById("priceItemSelect").value;
+      const badge = document.getElementById("priceDeltaBadge");
+      const series = items
+        .filter(i => i.name === selected)
+        .sort((a, b) => a.datetime.localeCompare(b.datetime));
+
+      if (series.length >= 2) {
+        const first = series[0].unit_price;
+        const last = series[series.length - 1].unit_price;
+        const pct = first > 0 ? ((last - first) / first) * 100 : 0;
+        badge.classList.remove("hidden");
+        badge.style.background = pct > 1 ? "#fecdd3" : pct < -1 ? "#bbf7d0" : "#fef08a";
+        badge.textContent = `${pct >= 0 ? "📈 +" : "📉 "}${pct.toFixed(1)}% (${first.toFixed(2)} → ${last.toFixed(2)} zł)`;
+      } else {
+        badge.classList.add("hidden");
+      }
+
+      if (charts.price) charts.price.destroy();
+      charts.price = new Chart(document.getElementById("priceChart"), {
+        type: "line",
+        data: {
+          labels: series.map(s => s.date),
+          datasets: [{
+            label: "Unit Price (zł)", data: series.map(s => s.unit_price),
+            borderColor: "#a855f7", backgroundColor: "rgba(192, 132, 252, 0.25)",
+            fill: true, borderWidth: 3, pointRadius: 5, pointBackgroundColor: "#facc15",
+            pointBorderColor: "#1c1917", pointBorderWidth: 2, tension: 0.25,
+          }],
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { grid: { display: false }, ticks: { maxTicksLimit: 8, font: { size: 10, family: "JetBrains Mono" } } },
+            y: { ticks: { callback: v => `${v.toFixed(2)} zł` } },
+          },
+        },
+      });
+    }
+
+    // === 8. RECEIPT WALL & THERMAL MODAL ===
+    function renderReceiptsWall(receipts) {
+      const q = document.getElementById("receiptSearch").value.trim().toLowerCase();
+      const filtered = q
+        ? receipts.filter(r =>
+            r.date.includes(q) ||
+            r.store.toLowerCase().includes(q) ||
+            r.store_address.toLowerCase().includes(q) ||
+            r.items.some(i => i.name.toLowerCase().includes(q) || i.raw_name.toLowerCase().includes(q))
+          )
+        : receipts;
+
+      const grid = document.getElementById("receiptsGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full text-center py-8 font-hand text-xl text-stone-500">No matching receipts found!</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(r => {
+        const previewIcons = r.items.slice(0, 6).map(i => i.icon).join(" ");
+        const extra = r.items.length > 6 ? `+${r.items.length - 6}` : "";
+        return `
+          <button data-receipt-id="${escapeHtml(r.id)}"
+            class="receipt-slip zine-btn bg-[#fffef9] hover:bg-yellow-50 rounded-2xl p-3.5 text-left flex flex-col justify-between gap-2 min-h-[112px]">
+            <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-stone-500">
+              <span class="shrink-0">${escapeHtml(r.date)}</span>
+              <span class="truncate" title="${escapeHtml(storeLabel(r.store))}">${escapeHtml(r.store_address)}</span>
+            </div>
+            <div class="text-lg tracking-wide truncate" title="Items in this haul">
+              ${previewIcons} <span class="text-xs font-mono text-stone-500">${extra}</span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t-2 border-dashed border-stone-300 font-mono">
+              <span class="text-xs font-bold text-emerald-700">
+                ${r.discount > 0 ? `🏷️ -${r.discount.toFixed(2)} zł` : `${r.items.length} items`}
+              </span>
+              <span class="text-sm font-bold text-stone-900">${fmtPLN(r.net_total)}</span>
+            </div>
+          </button>`;
+      }).join("");
+
+      grid.querySelectorAll(".receipt-slip").forEach(btn => {
+        btn.addEventListener("click", () => openReceiptModal(btn.dataset.receiptId));
+      });
+    }
+
+    function openReceiptModal(receiptId) {
+      const items = rawData.items.filter(i => i.transaction_id === receiptId);
+      if (!items.length) return;
+      const first = items[0];
+      const total = items.reduce((s, i) => s + i.net_total, 0);
+      const saved = items.reduce((s, i) => s + i.item_discount, 0);
+
+      document.getElementById("modalTitle").textContent = `${storeLabel(first.store)} • Slip #${first.receipt_number}`;
+      document.getElementById("modalSubtitle").textContent = `${first.datetime.replace("T", " ").slice(0, 19)}`;
+
+      document.getElementById("modalItemsBody").innerHTML = items.map(it => `
+        <div class="flex items-start justify-between gap-2 py-1.5 border-b border-dotted border-stone-300 last:border-0">
+          <div class="flex items-start gap-2 min-w-0">
+            <span class="text-lg leading-none mt-0.5">${it.icon}</span>
+            <div class="min-w-0">
+              <div class="font-bold text-stone-900 truncate">${escapeHtml(it.name)}</div>
+              <div class="text-[10px] text-stone-500">${it.quantity} × ${it.unit_price.toFixed(2)} zł • ${escapeHtml(it.category)}</div>
+            </div>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="font-bold">${fmtPLN(it.net_total)}</div>
+            ${it.item_discount > 0 ? `<div class="text-[10px] font-bold text-rose-600">RABAT -${it.item_discount.toFixed(2)}</div>` : ""}
+          </div>
+        </div>`).join("");
+
+      document.getElementById("modalFooter").innerHTML = `
+        <span class="text-emerald-700 font-bold">Saved: ${fmtPLN(saved)}</span>
+        <span class="text-base font-bold">TOTAL: ${fmtPLN(total)}</span>`;
+
+      document.getElementById("dropIntoBasketBtn").onclick = () => {
+        basketMode = "custom";
+        customBasketReceiptId = receiptId;
+        updateBasketButtons();
+        closeReceiptModal();
+        loadBasketItems(getFilteredItems(), groupReceipts(getFilteredItems()));
+        document.getElementById("basketCanvas").scrollIntoView({ behavior: "smooth", block: "center" });
+      };
+
+      const modal = document.getElementById("receiptModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeReceiptModal() {
+      const modal = document.getElementById("receiptModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    // === 9. SYNC HANDLER ===
+    async function triggerSync() {
+      const btn = document.getElementById("syncBtn");
+      const icon = document.getElementById("syncIcon");
+      const txt = document.getElementById("syncText");
+      const banner = document.getElementById("syncBanner");
+      const bannerTxt = document.getElementById("syncBannerText");
+
+      btn.disabled = true;
+      icon.classList.add("animate-spin");
+      txt.textContent = "Syncing...";
+      banner.classList.remove("hidden");
+      bannerTxt.textContent = `🐞 Syncing ${activeProfile}'s Biedronka account in background...`;
+
+      await fetch(`/api/sync?profile=${encodeURIComponent(activeProfile)}`, { method: "POST" });
+
+      const poll = setInterval(async () => {
+        const res = await fetch(`/api/sync/status?profile=${encodeURIComponent(activeProfile)}`, { cache: "no-store" });
+        const st = await res.json();
+        bannerTxt.textContent = st.message || "Syncing...";
+        if (st.status !== "running") {
+          clearInterval(poll);
+          btn.disabled = false;
+          icon.classList.remove("animate-spin");
+          txt.textContent = "Sync New";
+          if (st.status === "done") {
+            bannerTxt.textContent = `✅ Synced at ${st.last_sync}: ${st.message}`;
+            await fetchDataset();
+          }
+        }
+      }, 2000);
+    }
+
+    // === 10. EVENT BINDINGS ===
+    ["yearFilter", "storeFilter"].forEach(id =>
+      document.getElementById(id).addEventListener("change", renderAll)
+    );
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.getElementById("yearFilter").value = "ALL";
+      document.getElementById("storeFilter").value = "ALL";
+      activeCategory = "ALL";
+      renderAll();
+    });
+    document.getElementById("pantrySearch").addEventListener("input", () => renderPantry(getFilteredItems()));
+    document.getElementById("receiptSearch").addEventListener("input", () => renderReceiptsWall(groupReceipts(getFilteredItems())));
+    document.getElementById("priceItemSelect").addEventListener("change", () => renderPriceChart(getFilteredItems()));
+
+    document.getElementById("sortSpendBtn").addEventListener("click", () => {
+      pantrySort = "spend";
+      document.getElementById("sortSpendBtn").className = "px-2.5 py-1 bg-stone-900 text-white cursor-pointer";
+      document.getElementById("sortCountBtn").className = "px-2.5 py-1 bg-white text-stone-900 cursor-pointer";
+      renderPantry(getFilteredItems());
+    });
+    document.getElementById("sortCountBtn").addEventListener("click", () => {
+      pantrySort = "count";
+      document.getElementById("sortCountBtn").className = "px-2.5 py-1 bg-stone-900 text-white cursor-pointer";
+      document.getElementById("sortSpendBtn").className = "px-2.5 py-1 bg-white text-stone-900 cursor-pointer";
+      renderPantry(getFilteredItems());
+    });
+
+    // Health Pulse controls
+    document.getElementById("habitGranMonth").addEventListener("click", () => {
+      habitGranularity = "month";
+      habitPeriod = null;
+      document.getElementById("habitGranMonth").className = "px-3 py-1.5 bg-stone-900 text-white cursor-pointer";
+      document.getElementById("habitGranWeek").className = "px-3 py-1.5 bg-white text-stone-900 cursor-pointer";
+      renderHealthPulse(getFilteredItems());
+    });
+    document.getElementById("habitGranWeek").addEventListener("click", () => {
+      habitGranularity = "week";
+      habitPeriod = null;
+      document.getElementById("habitGranWeek").className = "px-3 py-1.5 bg-stone-900 text-white cursor-pointer";
+      document.getElementById("habitGranMonth").className = "px-3 py-1.5 bg-white text-stone-900 cursor-pointer";
+      renderHealthPulse(getFilteredItems());
+    });
+    document.getElementById("habitPrevBtn").addEventListener("click", () => {
+      const periods = getPeriodsList(getFilteredItems());
+      const idx = periods.indexOf(habitPeriod);
+      if (idx > 0) { habitPeriod = periods[idx - 1]; renderHealthPulse(getFilteredItems()); }
+    });
+    document.getElementById("habitNextBtn").addEventListener("click", () => {
+      const periods = getPeriodsList(getFilteredItems());
+      const idx = periods.indexOf(habitPeriod);
+      if (idx >= 0 && idx < periods.length - 1) { habitPeriod = periods[idx + 1]; renderHealthPulse(getFilteredItems()); }
+    });
+    document.getElementById("habitPeriodSelect").addEventListener("change", (e) => {
+      habitPeriod = e.target.value;
+      renderHealthPulse(getFilteredItems());
+    });
+    document.getElementById("habitTargetSelect").addEventListener("change", (e) => {
+      habitTarget = e.target.value;
+      renderHealthPulse(getFilteredItems());
+    });
+    document.getElementById("habitMetricUnits").addEventListener("click", () => {
+      habitMetric = "units";
+      document.getElementById("habitMetricUnits").className = "px-2.5 py-1 bg-stone-900 text-white cursor-pointer";
+      document.getElementById("habitMetricSpend").className = "px-2.5 py-1 bg-white text-stone-900 cursor-pointer";
+      renderHealthPulse(getFilteredItems());
+    });
+    document.getElementById("habitMetricSpend").addEventListener("click", () => {
+      habitMetric = "spend";
+      document.getElementById("habitMetricSpend").className = "px-2.5 py-1 bg-stone-900 text-white cursor-pointer";
+      document.getElementById("habitMetricUnits").className = "px-2.5 py-1 bg-white text-stone-900 cursor-pointer";
+      renderHealthPulse(getFilteredItems());
+    });
+
+    ["latest", "biggest", "top"].forEach(mode => {
+      const id = mode === "latest" ? "basketModeLatest" : mode === "biggest" ? "basketModeBiggest" : "basketModeTop";
+      document.getElementById(id).addEventListener("click", () => {
+        basketMode = mode;
+        customBasketReceiptId = null;
+        updateBasketButtons();
+        loadBasketItems(getFilteredItems(), groupReceipts(getFilteredItems()));
+      });
+    });
+    document.getElementById("shakeBasketBtn").addEventListener("click", shakeBasket);
+    document.getElementById("syncBtn").addEventListener("click", triggerSync);
+    document.getElementById("switchProfileBtn").addEventListener("click", () => openProfilePicker(true));
+    document.getElementById("closeProfileOverlayBtn").addEventListener("click", closeProfilePicker);
+    document.getElementById("closeModalBtn").addEventListener("click", closeReceiptModal);
+    document.getElementById("receiptModal").addEventListener("click", (e) => {
+      if (e.target.id === "receiptModal") closeReceiptModal();
+    });
+    document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeReceiptModal(); });
+
+    initPhysicsCanvas();
+    openProfilePicker(false);
+  </script>
+</body>
+</html>

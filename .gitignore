@@ -1,0 +1,14 @@
+# Secrets & live sessions
+.env
+session*.json
+
+# Real personal exports, PDFs, Chrome profiles & OCR models
+biedronka_export*/
+
+# Python & IDE junk
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+.DS_Store
